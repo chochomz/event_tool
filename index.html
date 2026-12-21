@@ -71,7 +71,7 @@
     padding: 0 4px;
   }
   .event-title {
-    font-size: clamp(21px, 5.8vw, 32px);
+    font-size: clamp(20px, 5.6vw, 31px);
     font-weight: 900;
     letter-spacing: -0.5px;
     line-height: 1.15;
@@ -234,23 +234,23 @@
     color: #ecfdf5;
   }
 
-  /* ================= 2. 게임 선택 화면 ================= */
+  /* ================= 2. 게임 선택 화면 (3가지 게임 풀스크린) ================= */
   #screen-home {
     justify-content: space-between;
-    padding: calc(10px + var(--safe-top)) 12px calc(10px + var(--safe-bot)) 12px;
+    padding: calc(8px + var(--safe-top)) 10px calc(8px + var(--safe-bot)) 10px;
   }
   .home-center {
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: stretch;
-    gap: 14px;
+    gap: 10px;
     min-height: 0;
-    padding: 8px 0;
+    padding: 4px 0;
   }
   .home-prompt {
     text-align: center;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
     color: #fef08a;
     flex-shrink: 0;
@@ -258,19 +258,20 @@
   }
   .game-choice-btn {
     flex: 1;
+    min-height: 0;
     width: 100%;
-    border-radius: 28px;
-    border: 3px solid rgba(255, 213, 79, 0.8);
-    padding: 16px 18px;
+    border-radius: 24px;
+    border: 2.5px solid rgba(255, 213, 79, 0.8);
+    padding: 10px 14px;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
     text-align: left;
     color: #fff;
     cursor: pointer;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
     transition: transform 0.15s ease;
   }
   .game-choice-btn:active {
@@ -282,15 +283,18 @@
   .game-choice-btn.card-choice {
     background: linear-gradient(135deg, #047857 0%, #065f46 55%, #022c22 100%);
   }
+  .game-choice-btn.ladder-choice {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 55%, #172554 100%);
+  }
 
   .choice-graphic {
-    width: clamp(104px, 30vw, 150px);
-    height: clamp(104px, 30vw, 150px);
+    width: clamp(76px, 23vw, 118px);
+    height: clamp(76px, 23vw, 118px);
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5));
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.5));
   }
   .choice-graphic svg {
     width: 100%;
@@ -311,16 +315,16 @@
     min-width: 0;
   }
   .choice-text h2 {
-    font-size: clamp(24px, 6.8vw, 32px);
+    font-size: clamp(21px, 6vw, 28px);
     font-weight: 900;
     color: #ffd54f;
-    margin-bottom: 8px;
+    margin-bottom: 5px;
     line-height: 1.15;
     text-shadow: 0 2px 6px rgba(0,0,0,0.45);
   }
   .choice-text p {
-    font-size: clamp(13.5px, 3.8vw, 16px);
-    line-height: 1.4;
+    font-size: clamp(12.5px, 3.5vw, 15px);
+    line-height: 1.35;
     color: rgba(255, 255, 255, 0.94);
     font-weight: 700;
   }
@@ -531,6 +535,47 @@
     100% { transform: scale(1.18) rotateY(0deg); }
   }
 
+  /* ================= 5. 사다리 타기 화면 ================= */
+  .ladder-stage {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    border-radius: 20px;
+    border: 2.5px solid rgba(255, 213, 79, 0.65);
+    background: radial-gradient(circle at 50% 35%, rgba(30, 58, 138, 0.45), rgba(10, 14, 30, 0.82));
+    box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65), 0 8px 22px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    margin: 2px 0 4px;
+  }
+  #ladderCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .ladder-zoom-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(225, 29, 72, 0.88);
+    border: 1.5px solid #ffd54f;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 999px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+    display: none;
+    pointer-events: none;
+  }
+  .ladder-zoom-badge.show {
+    display: inline-block;
+    animation: pulseBadge 1s ease-in-out infinite alternate;
+  }
+  @keyframes pulseBadge {
+    from { transform: scale(0.96); }
+    to   { transform: scale(1.06); }
+  }
+
   /* ================= 하단 슬라이드 조작 바 ================= */
   .swipe-area {
     flex-shrink: 0;
@@ -735,9 +780,7 @@
     font-weight: 700;
     color: #fff;
   }
-  .a2hs-step-text b {
-    color: #ffd54f;
-  }
+  .a2hs-step-text b { color: #ffd54f; }
   .share-chip {
     display: inline-flex;
     align-items: center;
@@ -769,16 +812,8 @@
     text-align: center;
     margin-bottom: 14px;
   }
-  .vs-header h3 {
-    font-size: 21px;
-    font-weight: 900;
-    color: #ffd54f;
-  }
-  .vs-header p {
-    font-size: 12.5px;
-    color: #fde68a;
-    margin-top: 4px;
-  }
+  .vs-header h3 { font-size: 21px; font-weight: 900; color: #ffd54f; }
+  .vs-header p { font-size: 12.5px; color: #fde68a; margin-top: 4px; }
   .vs-box {
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.18);
@@ -792,32 +827,11 @@
     justify-content: space-between;
     gap: 8px;
   }
-  .vs-title {
-    font-size: 15px;
-    font-weight: 900;
-    color: #fff;
-  }
-  .vs-status {
-    font-size: 12px;
-    color: #a7f3d0;
-    margin-top: 4px;
-    font-weight: 700;
-    word-break: break-all;
-  }
-  .vs-status.empty {
-    color: #cbd5e1;
-  }
-  .vs-btn-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 10px;
-  }
-  .vs-btn-subrow {
-    display: flex;
-    gap: 8px;
-    margin-top: 8px;
-  }
+  .vs-title { font-size: 15px; font-weight: 900; color: #fff; }
+  .vs-status { font-size: 12px; color: #a7f3d0; margin-top: 4px; font-weight: 700; word-break: break-all; }
+  .vs-status.empty { color: #cbd5e1; }
+  .vs-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .vs-btn-subrow { display: flex; gap: 8px; margin-top: 8px; }
   .vs-btn {
     padding: 10px 8px;
     border-radius: 12px;
@@ -830,32 +844,15 @@
     text-align: center;
   }
   .vs-btn:active { transform: scale(0.95); }
-  .vs-btn.rec {
-    background: linear-gradient(180deg, #e11d48, #9f1239);
-    border-color: #fda4af;
-  }
-  .vs-btn.rec.recording {
-    background: #ef4444;
-    animation: recPulse 0.8s ease-in-out infinite alternate;
-  }
+  .vs-btn.rec { background: linear-gradient(180deg, #e11d48, #9f1239); border-color: #fda4af; }
+  .vs-btn.rec.recording { background: #ef4444; animation: recPulse 0.8s ease-in-out infinite alternate; }
   @keyframes recPulse {
     from { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.8); }
     to   { box-shadow: 0 0 18px 4px rgba(239, 68, 68, 0.9); }
   }
-  .vs-btn.file {
-    background: linear-gradient(180deg, #2563eb, #1d4ed8);
-    border-color: #93c5fd;
-  }
-  .vs-btn.play {
-    flex: 1;
-    background: linear-gradient(180deg, #059669, #047857);
-    border-color: #6ee7b7;
-  }
-  .vs-btn.del {
-    padding: 10px 14px;
-    background: rgba(255, 255, 255, 0.1);
-    color: #fca5a5;
-  }
+  .vs-btn.file { background: linear-gradient(180deg, #2563eb, #1d4ed8); border-color: #93c5fd; }
+  .vs-btn.play { flex: 1; background: linear-gradient(180deg, #059669, #047857); border-color: #6ee7b7; }
+  .vs-btn.del { padding: 10px 14px; background: rgba(255, 255, 255, 0.1); color: #fca5a5; }
   .toggle-pill {
     padding: 7px 14px;
     border-radius: 999px;
@@ -865,19 +862,9 @@
     cursor: pointer;
     flex-shrink: 0;
   }
-  .toggle-pill.on {
-    background: #10b981;
-    color: #fff;
-  }
-  .toggle-pill.off {
-    background: #475569;
-    color: #cbd5e1;
-  }
-  .vs-test-row {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
+  .toggle-pill.on { background: #10b981; color: #fff; }
+  .toggle-pill.off { background: #475569; color: #cbd5e1; }
+  .vs-test-row { display: flex; gap: 8px; margin-bottom: 12px; }
 
   .overview-grid {
     display: grid;
@@ -918,7 +905,7 @@
   <div class="setup-card">
     <div class="setup-icon">🎄🎁🎅</div>
     <h1 class="event-title">26년도 성탄절<br>가족 나눔 이벤트</h1>
-    <p class="setup-desc">진행자님, 준비된 선물 개수를 설정해 주세요!<br>설정한 번호만큼 두 게임이 자동 연동됩니다.</p>
+    <p class="setup-desc">진행자님, 준비된 선물 개수를 설정해 주세요!<br>설정한 번호만큼 3가지 게임이 자동 연동됩니다.</p>
 
     <div class="stepper-box">
       <div class="stepper-label">
@@ -951,19 +938,19 @@
   </div>
 </section>
 
-<!-- ==================== 2. 게임 선택 (메인) 화면 ==================== -->
+<!-- ==================== 2. 게임 선택 (메인) 화면 (3가지 게임!) ==================== -->
 <section id="screen-home" class="screen">
   <div class="event-header">
     <h1 class="event-title">26년도 성탄절 가족 나눔 이벤트</h1>
-    <div style="margin-top:8px;">
+    <div style="margin-top:6px;">
       <span class="status-pill" id="homeStatusPill">🎁 남은 선물: 16 / 16개 · 🤣 꽝 4개 생존</span>
     </div>
   </div>
 
   <div class="home-center">
-    <div class="home-prompt">👇 다음 차례! 원하는 게임을 터치해 주세요 👇</div>
+    <div class="home-prompt">👇 다음 차례! 3가지 게임 중 하나를 골라주세요 👇</div>
 
-    <!-- 1) 초대형 둥근 룰렛 원판 버튼 -->
+    <!-- 1) 둥근 룰렛 게임 -->
     <button class="game-choice-btn roulette-choice" onclick="openGame('roulette')">
       <div class="choice-graphic">
         <svg viewBox="0 0 120 124" aria-hidden="true">
@@ -1000,12 +987,12 @@
         </svg>
       </div>
       <div class="choice-text">
-        <h2>룰렛 게임</h2>
+        <h2>1. 룰렛 게임</h2>
         <p>커다란 둥근 원판을 밀어 돌리는 15초의 초긴장 스릴!</p>
       </div>
     </button>
 
-    <!-- 2) 초대형 숫자 격자판 버튼 -->
+    <!-- 2) 숫자 카드 번호 게임 -->
     <button class="game-choice-btn card-choice" onclick="openGame('cards')">
       <div class="choice-graphic">
         <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -1021,8 +1008,42 @@
         </svg>
       </div>
       <div class="choice-text">
-        <h2>카드 번호 게임</h2>
+        <h2>2. 카드 번호 게임</h2>
         <p>숫자 격자판이 돌다 하나씩 멈추고 최후의 1칸 당첨!</p>
+      </div>
+    </button>
+
+    <!-- 3) 사다리 타기 게임 (줌인 추적!) -->
+    <button class="game-choice-btn ladder-choice" onclick="openGame('ladder')">
+      <div class="choice-graphic">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <rect x="4" y="4" width="112" height="112" rx="20" fill="#0f172a" stroke="#ffd54f" stroke-width="4"/>
+          <!-- 세로 줄 4개 -->
+          <g stroke="#93c5fd" stroke-width="4.5" stroke-linecap="round">
+            <line x1="24" y1="22" x2="24" y2="92"/>
+            <line x1="48" y1="22" x2="48" y2="92"/>
+            <line x1="72" y1="22" x2="72" y2="92"/>
+            <line x1="96" y1="22" x2="96" y2="92"/>
+          </g>
+          <!-- 가로 발판 -->
+          <g stroke="#60a5fa" stroke-width="4" stroke-linecap="round">
+            <line x1="24" y1="36" x2="48" y2="36"/>
+            <line x1="72" y1="42" x2="96" y2="42"/>
+            <line x1="48" y1="56" x2="72" y2="56"/>
+            <line x1="24" y1="72" x2="48" y2="72"/>
+            <line x1="72" y1="76" x2="96" y2="76"/>
+          </g>
+          <!-- 빛나는 당첨 경로 -->
+          <polyline points="24,22 24,36 48,36 48,56 72,56 72,76 96,76 96,92"
+            fill="none" stroke="#ffd54f" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 출발 산타 & 도착 선물 -->
+          <text x="24" y="18" font-size="16" text-anchor="middle">🎅</text>
+          <text x="96" y="106" font-size="20" text-anchor="middle">🎁</text>
+        </svg>
+      </div>
+      <div class="choice-text">
+        <h2>3. 사다리 타기</h2>
+        <p>징글벨 음악과 함께 3~4줄 확대 추적! 막판 초긴장!</p>
       </div>
     </button>
   </div>
@@ -1087,6 +1108,30 @@
   </div>
 </section>
 
+<!-- ==================== 5. 사다리 타기 화면 ==================== -->
+<section id="screen-ladder" class="screen">
+  <div class="event-header">
+    <h1 class="event-title">26년도 성탄절 가족 나눔 이벤트</h1>
+    <div class="sub-bar">
+      <button class="nav-btn" id="ladderBackBtn" onclick="goHome()">← 게임 선택</button>
+      <span class="status-pill" id="ladderStatus">🎁 남은 선물: 16개</span>
+    </div>
+  </div>
+
+  <div class="ladder-stage" id="ladderStage">
+    <canvas id="ladderCanvas"></canvas>
+    <div class="ladder-zoom-badge" id="ladderZoomBadge">🔍 밀착 확대 중!</div>
+  </div>
+
+  <div class="swipe-area">
+    <div class="swipe-track" id="ladderSwipe">
+      <div class="swipe-knob" id="ladderKnob">🪜</div>
+      <div class="swipe-hint">👉 손가락으로 밀어 사다리 출발! 👉</div>
+    </div>
+    <div class="swipe-status-text" id="ladderMsg">밀면 음악과 함께 3~4줄로 확대되며 산타가 내려갑니다!</div>
+  </div>
+</section>
+
 <!-- ==================== 결과 팝업 모달 ==================== -->
 <div class="modal-backdrop" id="resultModal">
   <div class="result-card win-style" id="resultCardBox">
@@ -1139,7 +1184,7 @@
   </div>
 </div>
 
-<!-- ==================== 🎤 음성 스튜디오 모달 (1·2·3 통합!) ==================== -->
+<!-- ==================== 🎤 음성 스튜디오 모달 ==================== -->
 <div class="modal-backdrop" id="voiceModal">
   <div class="result-card voice-style">
     <div class="vs-header">
@@ -1204,7 +1249,7 @@
 
 <script>
 /* ==========================================================================
-   0. 📲 홈 화면 추가(A2HS) + 크리스마스 전용 앱 아이콘 자동 생성
+   0. 📲 홈 화면 추가(A2HS) + 크리스마스 앱 아이콘 자동 생성
    ========================================================================== */
 const A2HS = (() => {
   let deferredPrompt = null;
@@ -1216,7 +1261,6 @@ const A2HS = (() => {
       c.height = 180;
       const ctx = c.getContext('2d');
 
-      // 크리스마스 딥 레드-그린 배경
       const grad = ctx.createLinearGradient(0, 0, 180, 180);
       grad.addColorStop(0, '#9f1239');
       grad.addColorStop(0.55, '#4c0519');
@@ -1224,20 +1268,17 @@ const A2HS = (() => {
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 180, 180);
 
-      // 황금 원형 룰렛 테두리 장식
       ctx.beginPath();
       ctx.arc(90, 78, 56, 0, Math.PI * 2);
       ctx.strokeStyle = '#ffd54f';
       ctx.lineWidth = 6;
       ctx.stroke();
 
-      // 트리 & 선물 아이콘
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = '72px sans-serif';
       ctx.fillText('🎄', 90, 76);
 
-      // 하단 타이틀 텍스트
       ctx.fillStyle = '#ffd54f';
       ctx.font = '900 24px -apple-system, sans-serif';
       ctx.fillText('26 성탄 이벤트', 90, 155);
@@ -1259,16 +1300,12 @@ const A2HS = (() => {
 
   function init() {
     generateChristmasAppIcon();
-
-    // 이미 홈 화면 앱으로 실행 중이면 '홈추가' 버튼 자동 숨김!
     if (isStandalone()) {
       const b1 = document.getElementById('setupA2hsBtn');
       const b2 = document.getElementById('homeA2hsBtn');
       if (b1) b1.style.display = 'none';
       if (b2) b2.style.display = 'none';
     }
-
-    // 안드로이드/크롬 네이티브 설치 이벤트 대응
     window.addEventListener('beforeinstallprompt', e => {
       e.preventDefault();
       deferredPrompt = e;
@@ -1278,14 +1315,12 @@ const A2HS = (() => {
   async function open() {
     SoundFX.unlock();
     SoundFX.playTick(1.2, 0.25);
-
     if (deferredPrompt) {
       deferredPrompt.prompt();
       await deferredPrompt.userChoice;
       deferredPrompt = null;
       return;
     }
-
     const warn = document.getElementById('a2hsInAppWarn');
     if (warn) warn.style.display = isInAppBrowser() ? 'block' : 'none';
     document.getElementById('a2hsModal').classList.add('open');
@@ -1299,12 +1334,15 @@ const A2HS = (() => {
 })();
 
 /* ==========================================================================
-   1. 웅장한 파워 사운드 엔진 (Web Audio API + 컴프레서 증폭)
+   1. 웅장한 파워 사운드 엔진 (빵빠레 + 박수 + 사다리 징글벨 음악 포함!)
    ========================================================================== */
 const SoundFX = (() => {
   let ctx = null;
   let masterBus = null;
   let ttsUnlocked = false;
+  let ladderMusicTimer = null;
+  let ladderStepIdx = 0;
+  let ladderTempoMs = 170;
 
   function ensureContext() {
     if (!ctx) {
@@ -1399,6 +1437,118 @@ const SoundFX = (() => {
     filter.connect(nGain);
     nGain.connect(masterBus);
     noise.start(now);
+  }
+
+  // 사다리 가로 발판 꺾일 때 경쾌한 "띠링!" 효과음
+  function playLadderTurn(progress = 0) {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = 'sine';
+    const base = progress > 0.72 ? 520 : 760;
+    osc.frequency.setValueAtTime(base, now);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.45, now + 0.09);
+    g.gain.setValueAtTime(0.36, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc.connect(g);
+    g.connect(masterBus);
+    osc.start(now);
+    osc.stop(now + 0.13);
+  }
+
+  // 사다리 타기 전용 크리스마스 징글벨 배경음악! (후반부에 긴장감 있게 느려짐)
+  const JINGLE_MELODY = [
+    // E5 E5 E5 - | E5 E5 E5 - | E5 G5 C5 D5 | E5 - - -
+    659.25, 659.25, 659.25, 0,
+    659.25, 659.25, 659.25, 0,
+    659.25, 783.99, 523.25, 587.33,
+    659.25, 0, 0, 0,
+    // F5 F5 F5 F5 | F5 E5 E5 E5 | E5 D5 D5 E5 | D5 - G5 -
+    698.46, 698.46, 698.46, 698.46,
+    698.46, 659.25, 659.25, 659.25,
+    659.25, 587.33, 587.33, 659.25,
+    587.33, 0, 783.99, 0,
+    // E5 E5 E5 - | E5 E5 E5 - | E5 G5 C5 D5 | E5 - - -
+    659.25, 659.25, 659.25, 0,
+    659.25, 659.25, 659.25, 0,
+    659.25, 783.99, 523.25, 587.33,
+    659.25, 0, 0, 0,
+    // F5 F5 F5 F5 | F5 E5 E5 E5 | G5 G5 F5 D5 | C5 - - -
+    698.46, 698.46, 698.46, 698.46,
+    698.46, 659.25, 659.25, 659.25,
+    783.99, 783.99, 698.46, 587.33,
+    523.25, 0, 0, 0
+  ];
+
+  function startLadderMusic() {
+    stopLadderMusic();
+    ladderStepIdx = 0;
+    ladderTempoMs = 165;
+
+    function tickNote() {
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      const freq = JINGLE_MELODY[ladderStepIdx % JINGLE_MELODY.length];
+
+      // 멜로디 크리스마스 벨/마림바 톤
+      if (freq > 0) {
+        const osc = c.createOscillator();
+        const osc2 = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'triangle';
+        osc2.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const dur = Math.min(0.32, (ladderTempoMs / 1000) * 1.15);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.24, now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        osc.connect(g);
+        osc2.connect(g);
+        g.connect(masterBus);
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + dur + 0.03);
+        osc2.stop(now + dur + 0.03);
+      }
+
+      // 2박자마다 경쾌한 베이스/심장박동 쿵!
+      if (ladderStepIdx % 2 === 0) {
+        const bass = c.createOscillator();
+        const bg = c.createGain();
+        bass.type = 'sine';
+        const isSlow = ladderTempoMs > 230;
+        bass.frequency.setValueAtTime(isSlow ? 130 : (ladderStepIdx % 4 === 0 ? 130.8 : 196.0), now);
+        bass.frequency.exponentialRampToValueAtTime(52, now + 0.14);
+        bg.gain.setValueAtTime(isSlow ? 0.55 : 0.25, now);
+        bg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        bass.connect(bg);
+        bg.connect(masterBus);
+        bass.start(now);
+        bass.stop(now + 0.18);
+      }
+
+      ladderStepIdx++;
+      ladderMusicTimer = setTimeout(tickNote, ladderTempoMs);
+    }
+
+    tickNote();
+  }
+
+  function setLadderMusicTempo(ms) {
+    ladderTempoMs = ms;
+  }
+
+  function stopLadderMusic() {
+    if (ladderMusicTimer) {
+      clearTimeout(ladderMusicTimer);
+      ladderMusicTimer = null;
+    }
   }
 
   function playCardStop(remaining) {
@@ -1604,7 +1754,11 @@ const SoundFX = (() => {
     });
   }
 
-  return { unlock, getContextAndBus, playTick, playCardStop, playWinApplause, playKkwangSound };
+  return {
+    unlock, getContextAndBus, playTick, playCardStop,
+    playWinApplause, playKkwangSound,
+    playLadderTurn, startLadderMusic, setLadderMusicTempo, stopLadderMusic
+  };
 })();
 
 /* ==========================================================================
@@ -2005,7 +2159,7 @@ const VoiceStudio = (() => {
 window.VoiceStudio = VoiceStudio;
 
 /* ==========================================================================
-   3. 공통 게임 데이터 & 저장소 (1번째 참가자 꽝 제외 기능 포함)
+   3. 공통 게임 데이터 & 저장소 (3가지 게임 실시간 연동 + 1번째 꽝 제외)
    ========================================================================== */
 const STORAGE_KEY = 'xmas2026_family_event_v3';
 
@@ -2179,6 +2333,7 @@ function openSetupFromHome() {
 
 function goHome() {
   if (isBusy) return;
+  SoundFX.stopLadderMusic();
   VoiceStudio.stopAll();
   updateAllStatusTexts();
   showScreen('screen-home');
@@ -2195,6 +2350,7 @@ function updateAllStatusTexts() {
   document.getElementById('homeStatusPill').textContent = fullText;
   document.getElementById('rouletteStatus').textContent = shortText;
   document.getElementById('cardsStatus').textContent = shortText;
+  document.getElementById('ladderStatus').textContent = shortText;
 }
 
 function openGame(mode) {
@@ -2215,11 +2371,19 @@ function openGame(mode) {
       resizeWheelCanvas();
       drawWheel(wheelRotation);
     });
-  } else {
+  } else if (mode === 'cards') {
     showScreen('screen-cards');
     document.getElementById('cardsMsg').textContent = '밀면 15초 동안 하나씩 멈추다 최후의 1칸이 당첨됩니다!';
     resetSwipeTrack('cardsSwipe', 'cardsKnob');
     renderCardGrid();
+  } else if (mode === 'ladder') {
+    showScreen('screen-ladder');
+    document.getElementById('ladderMsg').textContent = '밀면 음악과 함께 3~4줄로 확대되며 산타가 내려갑니다!';
+    document.getElementById('ladderZoomBadge').classList.remove('show');
+    resetSwipeTrack('ladderSwipe', 'ladderKnob');
+    requestAnimationFrame(() => {
+      prepareLadderScreen();
+    });
   }
 }
 
@@ -2662,7 +2826,435 @@ function revealFinalCard(winnerEl, winnerIdx) {
 }
 
 /* ==========================================================================
-   8. 결과 처리 & 축하 팝업 & 폭죽(컨페티) & 통합 음성 실행
+   8. 게임 3: 사다리 타기 (전체 뷰 -> 징글벨 음악 + 3~4줄 확대 추적 -> 막판 초저속!)
+   ========================================================================== */
+const ladderCanvas = document.getElementById('ladderCanvas');
+const ladderCtx = ladderCanvas.getContext('2d');
+let ladderViewW = 350;
+let ladderViewH = 480;
+let ladderData = null;
+
+function resizeLadderCanvas() {
+  const stage = document.getElementById('ladderStage');
+  ladderViewW = Math.max(260, stage.clientWidth);
+  ladderViewH = Math.max(300, stage.clientHeight);
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  ladderCanvas.width = Math.round(ladderViewW * dpr);
+  ladderCanvas.height = Math.round(ladderViewH * dpr);
+  ladderCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function generateLadderData(targetBottomCol) {
+  const numCols = state.slots.length;
+  const colW = 100;
+  const padX = 72;
+  const worldW = padX * 2 + (numCols - 1) * colW;
+  // 전체 뷰에서 모바일 세로 화면 비율에 꽉 차도록 월드 높이 자동 계산
+  const aspectH = Math.round(worldW * (ladderViewH / Math.max(200, ladderViewW)) * 0.98);
+  const worldH = Math.max(1650, Math.min(3400, aspectH));
+
+  const topY = 105;
+  const bottomY = worldH - 185;
+  const levels = 24;
+  const levelStep = (bottomY - topY - 120) / (levels - 1);
+
+  let best = null;
+  for (let attempt = 0; attempt < 18; attempt++) {
+    const rungs = [];
+    for (let lv = 0; lv < levels; lv++) {
+      const baseY = topY + 60 + lv * levelStep;
+      let c = 0;
+      while (c < numCols - 1) {
+        if (Math.random() < 0.45) {
+          const y = baseY + (Math.random() - 0.5) * Math.min(18, levelStep * 0.32);
+          rungs.push({ col: c, y });
+          c += 2; // 인접 발판 겹침 방지
+        } else {
+          c += 1;
+        }
+      }
+    }
+    rungs.sort((a, b) => a.y - b.y);
+
+    // 도착 당첨 칸에서 거꾸로 올라가 출발 줄 계산 (수학적 1:1 대응 보장!)
+    let cur = targetBottomCol;
+    for (let i = rungs.length - 1; i >= 0; i--) {
+      if (rungs[i].col === cur) cur = cur + 1;
+      else if (rungs[i].col + 1 === cur) cur = cur - 1;
+    }
+    const startCol = cur;
+
+    const xOf = col => padX + col * colW;
+    const points = [{ x: xOf(startCol), y: topY, isHoriz: false }];
+    let fwd = startCol;
+    let turns = 0;
+
+    for (let i = 0; i < rungs.length; i++) {
+      const r = rungs[i];
+      if (r.col === fwd) {
+        points.push({ x: xOf(fwd), y: r.y, isHoriz: false });
+        fwd = fwd + 1;
+        points.push({ x: xOf(fwd), y: r.y, isHoriz: true });
+        turns++;
+      } else if (r.col + 1 === fwd) {
+        points.push({ x: xOf(fwd), y: r.y, isHoriz: false });
+        fwd = fwd - 1;
+        points.push({ x: xOf(fwd), y: r.y, isHoriz: true });
+        turns++;
+      }
+    }
+    points.push({ x: xOf(fwd), y: bottomY, isHoriz: false });
+
+    const candidate = {
+      numCols, colW, padX, topY, bottomY, worldW, worldH,
+      rungs, startCol, targetCol: targetBottomCol, points, turns
+    };
+    if (!best || turns > best.turns) best = candidate;
+    if (turns >= 9) break;
+  }
+
+  const cumLen = [0];
+  let totalLen = 0;
+  for (let i = 1; i < best.points.length; i++) {
+    const dx = best.points[i].x - best.points[i - 1].x;
+    const dy = best.points[i].y - best.points[i - 1].y;
+    totalLen += Math.hypot(dx, dy);
+    cumLen.push(totalLen);
+  }
+  best.cumLen = cumLen;
+  best.totalLen = totalLen;
+  return best;
+}
+
+function getOverviewCamera(ld) {
+  const sx = (ladderViewW - 14) / ld.worldW;
+  const sy = (ladderViewH - 14) / ld.worldH;
+  const scale = Math.min(sx, sy);
+  return { x: ld.worldW / 2, y: ld.worldH / 2, scale };
+}
+
+function sampleLadderPoint(ld, progress) {
+  const dist = Math.max(0, Math.min(ld.totalLen, progress * ld.totalLen));
+  const pts = ld.points;
+  const cum = ld.cumLen;
+
+  let seg = 1;
+  while (seg < cum.length - 1 && cum[seg] < dist) seg++;
+  const prevLen = cum[seg - 1];
+  const segLen = Math.max(0.0001, cum[seg] - prevLen);
+  const f = (dist - prevLen) / segLen;
+  const p0 = pts[seg - 1];
+  const p1 = pts[seg];
+  return {
+    x: p0.x + (p1.x - p0.x) * f,
+    y: p0.y + (p1.y - p0.y) * f,
+    segIdx: seg,
+    isHoriz: p1.isHoriz
+  };
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function renderLadderScene(ld, cam, trailProgress, arrivedFlash = false) {
+  const ctx = ladderCtx;
+  ctx.clearRect(0, 0, ladderViewW, ladderViewH);
+
+  ctx.save();
+  ctx.translate(ladderViewW / 2, ladderViewH / 2);
+  ctx.scale(cam.scale, cam.scale);
+  ctx.translate(-cam.x, -cam.y);
+
+  const xOf = col => ld.padX + col * ld.colW;
+
+  // 1) 세로 사다리 기둥
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(186, 230, 253, 0.72)';
+  ctx.lineWidth = 8;
+  for (let c = 0; c < ld.numCols; c++) {
+    const x = xOf(c);
+    ctx.beginPath();
+    ctx.moveTo(x, ld.topY);
+    ctx.lineTo(x, ld.bottomY);
+    ctx.stroke();
+  }
+
+  // 2) 가로 발판 (크리스마스 골드-스카이)
+  ctx.strokeStyle = 'rgba(253, 224, 71, 0.72)';
+  ctx.lineWidth = 7;
+  for (let i = 0; i < ld.rungs.length; i++) {
+    const r = ld.rungs[i];
+    ctx.beginPath();
+    ctx.moveTo(xOf(r.col), r.y);
+    ctx.lineTo(xOf(r.col + 1), r.y);
+    ctx.stroke();
+  }
+
+  // 3) 상단 출발 핀 표시
+  for (let c = 0; c < ld.numCols; c++) {
+    const x = xOf(c);
+    ctx.beginPath();
+    ctx.arc(x, ld.topY - 26, 22, 0, Math.PI * 2);
+    ctx.fillStyle = (trailProgress >= 0 && c === ld.startCol) ? '#e11d48' : 'rgba(255, 213, 79, 0.25)';
+    ctx.fill();
+    ctx.strokeStyle = '#ffd54f';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillStyle = '#fff';
+    ctx.fillText(trailProgress >= 0 && c === ld.startCol ? '🎅' : '⭐', x, ld.topY - 25);
+  }
+
+  // 4) 하단 선물 / 꽝 박스 (확대 시 엄청 크고 선명!)
+  const boxW = 86;
+  const boxH = 132;
+  for (let c = 0; c < ld.numCols; c++) {
+    const s = state.slots[c];
+    const bx = xOf(c) - boxW / 2;
+    const by = ld.bottomY + 14;
+    const isHit = arrivedFlash && c === ld.targetCol;
+
+    drawRoundedRect(ctx, bx, by, boxW, boxH, 16);
+    if (s.won) {
+      ctx.fillStyle = '#334155';
+    } else if (s.type === 'kkwang') {
+      ctx.fillStyle = '#5b21b6';
+    } else {
+      ctx.fillStyle = s.color;
+    }
+    ctx.fill();
+
+    ctx.lineWidth = isHit ? 8 : 3.5;
+    ctx.strokeStyle = isHit ? '#ffffff' : (s.won ? '#64748b' : '#ffd54f');
+    if (isHit) {
+      ctx.shadowColor = '#ffd54f';
+      ctx.shadowBlur = 28;
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    if (s.won) {
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '900 24px -apple-system, sans-serif';
+      ctx.fillText(String(s.number), xOf(c), by + 44);
+      ctx.font = '800 22px -apple-system, sans-serif';
+      ctx.fillText('완료', xOf(c), by + 90);
+    } else if (s.type === 'kkwang') {
+      ctx.font = '44px sans-serif';
+      ctx.fillText('🤣', xOf(c), by + 44);
+      ctx.fillStyle = '#fde047';
+      ctx.font = '900 32px -apple-system, sans-serif';
+      ctx.fillText('꽝', xOf(c), by + 98);
+    } else {
+      ctx.font = '44px sans-serif';
+      ctx.fillText(s.icon, xOf(c), by + 44);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 34px -apple-system, sans-serif';
+      ctx.fillText(String(s.number), xOf(c), by + 98);
+    }
+  }
+
+  // 5) 산타가 지나간 빛나는 황금/레드 경로 & 움직이는 산타 캐릭터!
+  if (trailProgress >= 0) {
+    const curPos = sampleLadderPoint(ld, trailProgress);
+
+    // 발광 글로우 트레일
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = '#ffd54f';
+    ctx.shadowBlur = 22;
+    ctx.strokeStyle = '#ff2a5f';
+    ctx.lineWidth = 16;
+    ctx.beginPath();
+    ctx.moveTo(ld.points[0].x, ld.points[0].y);
+    for (let i = 1; i < curPos.segIdx; i++) {
+      ctx.lineTo(ld.points[i].x, ld.points[i].y);
+    }
+    ctx.lineTo(curPos.x, curPos.y);
+    ctx.stroke();
+
+    // 안쪽 밝은 황금 중심선
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#fff59d';
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.restore();
+
+    // 빛나는 산타 원형 마커
+    ctx.save();
+    ctx.shadowColor = '#ffd54f';
+    ctx.shadowBlur = 25;
+    ctx.beginPath();
+    ctx.arc(curPos.x, curPos.y, 32, 0, Math.PI * 2);
+    ctx.fillStyle = '#e11d48';
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '38px sans-serif';
+    ctx.fillText('🎅', curPos.x, curPos.y + 2);
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function prepareLadderScreen() {
+  resizeLadderCanvas();
+  const candidates = getTargetCandidates();
+  const previewTarget = candidates.length
+    ? candidates[Math.floor(Math.random() * candidates.length)]
+    : 0;
+  ladderData = generateLadderData(previewTarget);
+  const overviewCam = getOverviewCamera(ladderData);
+  renderLadderScene(ladderData, overviewCam, -1, false);
+}
+
+function startLadderGame() {
+  if (isBusy) return;
+  const candidates = getTargetCandidates();
+  if (!candidates.length || getRemainingGifts().length === 0) return;
+
+  isBusy = true;
+  document.getElementById('ladderBackBtn').disabled = true;
+  const msgEl = document.getElementById('ladderMsg');
+  const badgeEl = document.getElementById('ladderZoomBadge');
+
+  // 공정하게 최종 당첨 칸 선택 (1번째 사람은 꽝 제외!)
+  const targetIdx = candidates[Math.floor(Math.random() * candidates.length)];
+  ladderData = generateLadderData(targetIdx);
+  const ld = ladderData;
+
+  const overviewCam = getOverviewCamera(ld);
+  // 3~4줄(약 3.6줄 폭)이 모바일 화면을 꽉 채우도록 줌 배율 계산!
+  const zoomCols = Math.min(ld.numCols, 3.6);
+  const zoomScale = ladderViewW / (zoomCols * ld.colW);
+
+  const zoomIntroMs = 950;   // 전체 뷰 -> 3.6줄 확대 전환 시간
+  const climbMs = 14050;     // 총 약 15초! (후반 4~5초 초저속 스릴!)
+  const startTime = performance.now();
+
+  let lastSegIdx = 1;
+  let camX = overviewCam.x;
+  let camY = overviewCam.y;
+
+  // 🎵 신나는 크리스마스 징글벨 음악 시작!
+  SoundFX.startLadderMusic();
+  msgEl.textContent = '🎵 징글벨과 함께 출발!! 3~4줄 밀착 확대 중!';
+  badgeEl.classList.add('show');
+
+  function getClampedCamera(targetX, targetY, scale) {
+    const halfW = (ladderViewW / 2) / scale;
+    const halfH = (ladderViewH / 2) / scale;
+    let cx = targetX;
+    let cy = targetY;
+
+    if (halfW * 2 < ld.worldW) {
+      cx = Math.max(halfW, Math.min(ld.worldW - halfW, cx));
+    } else {
+      cx = ld.worldW / 2;
+    }
+    if (halfH * 2 < ld.worldH) {
+      cy = Math.max(halfH, Math.min(ld.worldH - halfH, cy));
+    } else {
+      cy = ld.worldH / 2;
+    }
+    return { x: cx, y: cy, scale };
+  }
+
+  function animate(now) {
+    const elapsed = now - startTime;
+
+    if (elapsed < zoomIntroMs) {
+      // 1단계: 전체 사다리에서 출발점 3~4줄로 부드럽게 줌인!
+      const zt = elapsed / zoomIntroMs;
+      const easedZ = zt < 0.5 ? 2 * zt * zt : 1 - Math.pow(-2 * zt + 2, 2) / 2;
+      const curScale = overviewCam.scale + (zoomScale - overviewCam.scale) * easedZ;
+      const startPt = ld.points[0];
+      const targetCam = getClampedCamera(startPt.x, startPt.y + 120, curScale);
+
+      camX = overviewCam.x + (targetCam.x - overviewCam.x) * easedZ;
+      camY = overviewCam.y + (targetCam.y - overviewCam.y) * easedZ;
+
+      renderLadderScene(ld, { x: camX, y: camY, scale: curScale }, 0, false);
+      requestAnimationFrame(animate);
+      return;
+    }
+
+    // 2단계: 3~4줄 확대 상태로 내려가기 (막판에 아주 천천히!)
+    const climbElapsed = elapsed - zoomIntroMs;
+    const t = Math.min(1, climbElapsed / climbMs);
+
+    // 1.85제곱 감속 곡선: 초반엔 신나게 내려가다가 마지막 4~5초간 숨 막히게 천천히!
+    const progress = 1 - Math.pow(1 - t, 1.85);
+    const curPos = sampleLadderPoint(ld, progress);
+
+    // 가로줄 꺾일 때마다 "띠링!" 소리
+    if (curPos.segIdx !== lastSegIdx) {
+      lastSegIdx = curPos.segIdx;
+      if (curPos.isHoriz) {
+        SoundFX.playLadderTurn(t);
+      }
+    }
+
+    // 후반부 긴장감 멘트 & 징글벨 템포 서서히 감속!
+    if (t < 0.58) {
+      SoundFX.setLadderMusicTempo(162);
+      msgEl.textContent = '🪜 좌우로 휙휙! 산타가 어디로 갈까요?!';
+    } else if (t < 0.80) {
+      SoundFX.setLadderMusicTempo(215);
+      msgEl.textContent = '💓 바닥이 보입니다!! 점점 느려져요...!!';
+    } else {
+      SoundFX.setLadderMusicTempo(295);
+      msgEl.textContent = '😱 마지막 갈림길!! 제발 선물로 가라~!!';
+    }
+
+    // 산타를 부드럽게 따라가는 3~4줄 밀착 카메라 (아래쪽 선물을 살짝 미리 보여줌)
+    const desired = getClampedCamera(curPos.x, curPos.y + 85, zoomScale);
+    camX += (desired.x - camX) * 0.16;
+    camY += (desired.y - camY) * 0.16;
+
+    renderLadderScene(ld, { x: camX, y: camY, scale: zoomScale }, progress, false);
+
+    if (t < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      // 도착! 음악 멈추고 당첨 칸 번쩍 하이라이트!
+      SoundFX.stopLadderMusic();
+      badgeEl.classList.remove('show');
+      const finalCam = getClampedCamera(curPos.x, curPos.y + 60, zoomScale);
+      renderLadderScene(ld, finalCam, 1, true);
+      SoundFX.playCardStop(1);
+
+      setTimeout(() => {
+        finishTurn(targetIdx);
+      }, 900);
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+/* ==========================================================================
+   9. 결과 처리 & 축하 팝업 & 폭죽(컨페티) & 통합 음성 실행
    ========================================================================== */
 function finishTurn(slotIdx) {
   const slot = state.slots[slotIdx];
@@ -2703,9 +3295,11 @@ function finishTurn(slotIdx) {
   isBusy = false;
   document.getElementById('rouletteBackBtn').disabled = false;
   document.getElementById('cardsBackBtn').disabled = false;
+  document.getElementById('ladderBackBtn').disabled = false;
 }
 
 function closeResultAndGoHome() {
+  SoundFX.stopLadderMusic();
   VoiceStudio.stopAll();
   document.getElementById('resultModal').classList.remove('open');
   stopConfetti();
@@ -2714,7 +3308,7 @@ function closeResultAndGoHome() {
 }
 
 /* ==========================================================================
-   9. 눈 내리기 & 당첨 폭죽(컨페티)
+   10. 눈 내리기 & 당첨 폭죽(컨페티)
    ========================================================================== */
 const snowCanvas = document.getElementById('snowCanvas');
 const snowCtx = snowCanvas.getContext('2d');
@@ -2809,13 +3403,15 @@ function stopConfetti() {
 }
 
 /* ==========================================================================
-   10. 초기화 실행
+   11. 초기화 실행
    ========================================================================== */
 window.addEventListener('resize', () => {
   initSnow();
   if (document.getElementById('screen-roulette').classList.contains('active')) {
     resizeWheelCanvas();
     drawWheel(wheelRotation);
+  } else if (document.getElementById('screen-ladder').classList.contains('active') && !isBusy) {
+    prepareLadderScreen();
   }
 });
 
@@ -2826,6 +3422,7 @@ window.addEventListener('resize', () => {
 
   setupSwipeControl('rouletteSwipe', 'rouletteKnob', power => spinRoulette(power));
   setupSwipeControl('cardsSwipe', 'cardsKnob', () => startCardGame());
+  setupSwipeControl('ladderSwipe', 'ladderKnob', () => startLadderGame());
 
   const hasSaved = loadState();
   document.getElementById('setupGiftVal').textContent = setupGiftCount;
