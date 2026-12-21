@@ -890,6 +890,47 @@
     text-decoration: line-through;
   }
 </style>
+<style id="noScrollPatchCSS">
+  html, body {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+    touch-action: none;
+  }
+  .screen {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  .setup-card {
+    max-height: calc(100dvh - 18px) !important;
+    overflow: hidden !important;
+    padding: 14px 14px !important;
+  }
+  .setup-icon { font-size: clamp(28px, 7vw, 38px) !important; margin-bottom: 2px !important; }
+  .setup-desc { font-size: 12.5px !important; margin: 4px 0 8px !important; }
+  .stepper-box { padding: 8px 12px !important; margin-bottom: 8px !important; }
+  .stepper-label { font-size: 13.5px !important; margin-bottom: 4px !important; }
+  .step-btn { width: 44px !important; height: 44px !important; font-size: 24px !important; }
+  .step-val { font-size: 30px !important; }
+  .primary-btn { padding: 12px !important; font-size: 18px !important; margin-top: 4px !important; }
+  .secondary-btn { padding: 10px !important; font-size: 14px !important; margin-top: 6px !important; }
+  .home-center { gap: 8px !important; padding: 4px 0 !important; overflow: hidden !important; }
+  .game-choice-btn { padding: 8px 12px !important; }
+  .home-footer .footer-mini-btn { font-size: 13.5px !important; padding: 11px 8px !important; }
+  .result-card { max-height: 92dvh !important; overflow: hidden !important; padding: 18px 16px 16px !important; }
+  .vs-header { margin-bottom: 8px !important; }
+  .vs-header h3 { font-size: 19px !important; }
+  .vs-box { padding: 9px 10px !important; margin-bottom: 8px !important; }
+  .vs-btn-grid { margin-top: 7px !important; }
+  .vs-btn { padding: 8px 6px !important; font-size: 13px !important; }
+  .overview-grid { grid-template-columns: repeat(5, 1fr) !important; gap: 5px !important; max-height: none !important; overflow: hidden !important; }
+  .ov-item { padding: 6px 2px !important; font-size: 12.5px !important; }
+</style>
 </head>
 <body>
 
@@ -933,7 +974,6 @@
 
     <button class="primary-btn" onclick="startNewEvent()">🎄 새 이벤트 시작하기</button>
     <button class="secondary-btn voice-open-btn" onclick="VoiceStudio.open()">🎤 음성 설정 (자동방송 / 녹음 / 파일)</button>
-    <button id="setupA2hsBtn" class="secondary-btn a2hs-btn" onclick="A2HS.open()">📲 홈 화면에 앱으로 추가하기</button>
     <button id="resumeBtn" class="secondary-btn" style="display:none;" onclick="resumeEvent()">▶ 진행 중인 게임 이어하기</button>
   </div>
 </section>
@@ -1051,7 +1091,6 @@
   <div class="home-footer">
     <button class="footer-mini-btn" onclick="openOverview()">📋 번호</button>
     <button class="footer-mini-btn voice-pill" onclick="VoiceStudio.open()">🎤 음성</button>
-    <button id="homeA2hsBtn" class="footer-mini-btn a2hs-pill" onclick="A2HS.open()">📲 홈추가</button>
     <button class="footer-mini-btn" onclick="openSetupFromHome()">⚙️ 설정</button>
   </div>
 </section>
@@ -1143,46 +1182,6 @@
 </div>
 
 <!-- ==================== 📲 홈 화면에 추가 가이드 모달 ==================== -->
-<div class="modal-backdrop" id="a2hsModal">
-  <div class="result-card a2hs-style">
-    <div class="vs-header">
-      <h3>📲 홈 화면에 앱으로 추가</h3>
-      <p>아이폰 바탕화면에 아이콘을 만들어 꽉 찬 화면으로 실행해요!</p>
-    </div>
-
-    <div id="a2hsInAppWarn" class="a2hs-warn" style="display:none;">
-      ⚠️ 현재 <b>카카오톡(또는 앱 내 브라우저)</b>으로 열려 있습니다!<br>
-      화면 아래 <b>···</b> 또는 <b>나침반 아이콘</b>을 눌러 <b>[Safari로 열기]</b>를 먼저 해주세요!
-    </div>
-
-    <div class="a2hs-step">
-      <div class="a2hs-badge">1</div>
-      <div class="a2hs-step-text">
-        아이폰 사파리 맨 아래 가운데<br>
-        <span class="share-chip">□↑ 공유</span> 버튼을 터치하세요.
-      </div>
-    </div>
-
-    <div class="a2hs-step">
-      <div class="a2hs-badge">2</div>
-      <div class="a2hs-step-text">
-        메뉴를 위로 살짝 올려<br>
-        <b>[ ➕ 홈 화면에 추가 ]</b>를 선택하세요.
-      </div>
-    </div>
-
-    <div class="a2hs-step">
-      <div class="a2hs-badge">3</div>
-      <div class="a2hs-step-text">
-        오른쪽 위 <b>[ 추가 ]</b>를 누르면 완료!<br>
-        이제 바탕화면 아이콘으로 바로 실행됩니다 🎄
-      </div>
-    </div>
-
-    <div class="a2hs-arrow-hint">⬇️ 아래 사파리 공유(□↑) 버튼을 눌러주세요! ⬇️</div>
-    <button class="res-next-btn" onclick="A2HS.close()">확인 (닫기)</button>
-  </div>
-</div>
 
 <!-- ==================== 🎤 음성 스튜디오 모달 ==================== -->
 <div class="modal-backdrop" id="voiceModal">
@@ -2378,7 +2377,7 @@ function openGame(mode) {
     renderCardGrid();
   } else if (mode === 'ladder') {
     showScreen('screen-ladder');
-    document.getElementById('ladderMsg').textContent = '밀면 음악과 함께 3~4줄로 확대되며 산타가 내려갑니다!';
+    document.getElementById('ladderMsg').textContent = '밀면 징글벨과 함께 눈썰매 산타가 3~4줄 확대로 내려갑니다!';
     document.getElementById('ladderZoomBadge').classList.remove('show');
     resetSwipeTrack('ladderSwipe', 'ladderKnob');
     requestAnimationFrame(() => {
