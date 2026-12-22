@@ -333,7 +333,7 @@ window.LadderSledFX = LadderSledFX;
   function generateLadder(targetBottomCol) {
     const numCols = state.slots.length;
     const colW = 100;
-    const padX = 72;
+    const padX = 48;
     const worldW = padX * 2 + (numCols - 1) * colW;
     const aspectH = Math.round(worldW * (viewH / Math.max(200, viewW)) * 0.98);
     const worldH = Math.max(1650, Math.min(3400, aspectH));
@@ -411,8 +411,8 @@ window.LadderSledFX = LadderSledFX;
   }
 
   function getOverviewCam(ld) {
-    const sx = (viewW - 14) / ld.worldW;
-    const sy = (viewH - 14) / ld.worldH;
+    const sx = (viewW - 4) / ld.worldW;
+    const sy = (viewH - 4) / ld.worldH;
     return { x: ld.worldW / 2, y: ld.worldH / 2, scale: Math.min(sx, sy) };
   }
 
@@ -442,10 +442,10 @@ window.LadderSledFX = LadderSledFX;
 
   /* -------------------- 왼쪽 위 1/3 전체 미니맵(PIP) -------------------- */
   function drawMiniMap(ld, mainCam, curPos, nowMs) {
-    const mx = 8;
-    const my = 8;
-    const mw = Math.max(100, Math.round(viewW / 3));
-    const mh = Math.max(128, Math.round(viewH / 3));
+    const mx = 6;
+    const my = 6;
+    const mw = Math.max(96, Math.round(viewW * 0.31));
+    const mh = Math.max(120, Math.round(viewH * 0.30));
 
     // 산타가 미니맵 근처에 오면 자동으로 반투명 처리하여 가림 방지!
     const santaScreenX = viewW / 2 + (curPos.x - mainCam.x) * mainCam.scale;
@@ -601,8 +601,8 @@ window.LadderSledFX = LadderSledFX;
       ctx.fillText(progress >= 0 && c === ld.startCol ? '🚩' : '⭐', x, ld.topY - 27);
     }
 
-    const boxW = 86;
-    const boxH = 132;
+    const boxW = 90;
+    const boxH = 138;
     for (let c = 0; c < ld.numCols; c++) {
       const s = state.slots[c];
       const bx = xOf(c) - boxW / 2;
@@ -702,7 +702,6 @@ window.LadderSledFX = LadderSledFX;
 
     isBusy = true;
     document.getElementById('ladderBackBtn').disabled = true;
-    const msgEl = document.getElementById('ladderMsg');
     const badgeEl = document.getElementById('ladderZoomBadge');
 
     const targetIdx = candidates[Math.floor(Math.random() * candidates.length)];
@@ -713,7 +712,7 @@ window.LadderSledFX = LadderSledFX;
     miniMapOpacity = 0.94;
 
     const overviewCam = getOverviewCam(ld);
-    const zoomCols = Math.min(ld.numCols, 3.6);
+    const zoomCols = Math.min(ld.numCols, 3.0);
     const zoomScale = viewW / (zoomCols * ld.colW);
 
     const zoomIntroMs = 950;
@@ -726,7 +725,6 @@ window.LadderSledFX = LadderSledFX;
     let camY = overviewCam.y;
 
     LadderSledFX.startMusic();
-    msgEl.textContent = '🛷 징글벨과 함께 눈썰매 출발!! 3~4줄 확대 중!';
     badgeEl.classList.add('show');
 
     function getSmartClampedCam(tx, ty, scale) {
@@ -779,13 +777,10 @@ window.LadderSledFX = LadderSledFX;
 
       if (t < 0.58) {
         LadderSledFX.setTempo(158);
-        msgEl.textContent = '🛷 눈썰매 씽씽! 왼쪽 위 전체 위치창을 보세요!';
       } else if (t < 0.80) {
         LadderSledFX.setTempo(215);
-        msgEl.textContent = '💓 바닥이 보입니다!! 점점 느려집니다...!!';
       } else {
         LadderSledFX.setTempo(298);
-        msgEl.textContent = '😱 마지막 갈림길!! 제발 선물로 가라~!!';
       }
 
       const desired = getSmartClampedCam(curPos.x, curPos.y, zoomScale);
@@ -838,10 +833,11 @@ window.LadderSledFX = LadderSledFX;
       { id: 2, name: '사다리 Canvas DOM 연결', ok: !!(canvas && stageEl) },
       { id: 3, name: 'SoundFX 오디오 버스 연동', ok: !!(sfx && typeof sfx.getContextAndBus === 'function') },
       { id: 4, name: '공통 선물번호/1번째 꽝제외 연동', ok: (typeof getTargetCandidates === 'function' && typeof finishTurn === 'function') },
-      { id: 5, name: '미니맵+스마트카메라 연결', ok: (window.startLadderGame === startLadderV2) }
+      { id: 5, name: '미니맵+스마트카메라 연결', ok: (window.startLadderGame === startLadderV2) },
+      { id: 6, name: 'v4 레이아웃 확대 & 하단메시지 제거 호환', ok: (!document.getElementById('ladderMsg') && window.startLadderGame === startLadderV2) }
     ];
     const allOk = results.every(r => r.ok);
-    console.log(allOk ? '✅ [사다리 패치 자가검증 5/5 PASS]' : '⚠️ [자가검증 오류 발견]', results);
+    console.log(allOk ? '✅ [사다리 패치 자가검증 6/6 PASS]' : '⚠️ [자가검증 오류 발견]', results);
     return { allOk, results };
   };
 

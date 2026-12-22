@@ -228,11 +228,6 @@
     background: linear-gradient(135deg, rgba(124, 58, 237, 0.45), rgba(219, 39, 119, 0.45));
     border-color: rgba(255, 213, 79, 0.55);
   }
-  .a2hs-btn {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.4), rgba(37, 99, 235, 0.45));
-    border-color: rgba(110, 231, 183, 0.65);
-    color: #ecfdf5;
-  }
 
   /* ================= 2. 게임 선택 화면 (3가지 게임 풀스크린) ================= */
   #screen-home {
@@ -247,14 +242,6 @@
     gap: 10px;
     min-height: 0;
     padding: 4px 0;
-  }
-  .home-prompt {
-    text-align: center;
-    font-size: 15px;
-    font-weight: 800;
-    color: #fef08a;
-    flex-shrink: 0;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
   }
   .game-choice-btn {
     flex: 1;
@@ -351,11 +338,6 @@
     background: rgba(124, 58, 237, 0.35);
     color: #fef08a;
   }
-  .footer-mini-btn.a2hs-pill {
-    border-color: rgba(110, 231, 183, 0.7);
-    background: rgba(16, 185, 129, 0.35);
-    color: #d1fae5;
-  }
   .footer-mini-btn:active { transform: scale(0.96); }
 
   /* ================= 3. 룰렛 게임 화면 ================= */
@@ -392,14 +374,14 @@
     transition: transform 0.06s ease-out;
   }
 
-  /* ================= 4. 카드 번호 게임 화면 ================= */
+  /* ================= 4. 카드 번호 게임 화면 (메가박스 수직 회전) ================= */
   .card-stage {
     flex: 1;
     min-height: 0;
     display: flex;
     align-items: stretch;
     justify-content: center;
-    padding: 2px 0 4px;
+    padding: 4px 2px;
   }
   .card-grid {
     width: 100%;
@@ -408,30 +390,31 @@
     grid-template-columns: repeat(var(--cols, 4), 1fr);
     grid-auto-rows: 1fr;
     gap: 6px;
-    perspective: 950px;
+    perspective: 900px;
   }
   .grid-card {
     position: relative;
-    border-radius: 14px;
+    border-radius: 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    border: 2.5px solid rgba(255, 213, 79, 0.65);
-    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-    overflow: hidden;
-    transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+    transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
     transform-style: preserve-3d;
   }
-  .grid-card.gift-card {
-    background: linear-gradient(155deg, #d91c48 0%, #881031 100%);
-  }
-  .grid-card.gift-card.alt {
-    background: linear-gradient(155deg, #0d9466 0%, #064e3b 100%);
-  }
-  .grid-card.kkwang-card {
-    background: linear-gradient(155deg, #6b21a8 0%, #3b0764 100%);
-    border-color: rgba(216, 180, 254, 0.7);
+  .grid-card .mb-frame {
+    position: absolute;
+    inset: 2px;
+    border-radius: 6px;
+    border: 2.5px solid transparent;
+    pointer-events: none;
+    opacity: 0;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
   }
   .grid-card .c-content {
     display: flex;
@@ -441,98 +424,105 @@
     padding: 2px;
     text-align: center;
     width: 100%;
+    transition: opacity 0.2s ease, filter 0.2s ease;
   }
   .grid-card .c-gift {
     font-size: clamp(22px, 6.4vw, 36px);
     line-height: 1;
-    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45));
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.7));
   }
   .grid-card .c-num {
-    font-size: clamp(22px, 6.6vw, 38px);
+    font-size: clamp(24px, 7vw, 40px);
     font-weight: 900;
     color: #fff;
     line-height: 1;
-    text-shadow: 0 2px 5px rgba(0,0,0,0.65);
+    text-shadow: 0 2px 8px rgba(0,0,0,0.85);
+  }
+  .grid-card.alt .c-num {
+    color: #fef3c7;
   }
   .grid-card.kkwang-card .c-num {
     color: #fde047;
-    font-size: clamp(19px, 5.6vw, 30px);
+    font-size: clamp(20px, 5.8vw, 32px);
+    text-shadow: 0 0 10px rgba(168, 85, 247, 0.85);
   }
-
   .grid-card.won-card {
-    background: rgba(30, 35, 45, 0.74) !important;
-    border-color: rgba(255, 255, 255, 0.14) !important;
-    opacity: 0.42;
-    filter: grayscale(0.85);
+    opacity: 0.3;
+    filter: grayscale(0.9);
   }
   .grid-card.won-card::after {
     content: "완료";
     position: absolute;
-    inset: 0;
+    inset: 4px;
+    border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 0, 0, 0.48);
+    background: rgba(15, 23, 42, 0.62);
     color: #cbd5e1;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 900;
     letter-spacing: 1px;
   }
-
-  .grid-card.spinning {
-    animation: cardWhirl 0.34s linear infinite;
-    background: linear-gradient(135deg, #f59e0b 0%, #dc2626 50%, #10b981 100%) !important;
-    border-color: #fff !important;
-    box-shadow: 0 0 18px rgba(255, 213, 79, 0.9);
-  }
-  .grid-card.spinning.slow-spin {
-    animation-duration: 0.78s !important;
-  }
-  .grid-card.spinning.ultra-slow-spin {
-    animation-duration: 1.45s !important;
-  }
   .grid-card.spinning .c-content {
-    opacity: 0;
+    opacity: 0.18;
+    filter: blur(1px);
   }
-  .grid-card.spinning::before {
-    content: "🎁";
-    position: absolute;
-    font-size: clamp(28px, 8vw, 44px);
-    animation: pulseGift 0.35s ease-in-out infinite alternate;
+  .grid-card.spinning .mb-frame {
+    opacity: 1;
+    border-color: #38bdf8;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.8), inset 0 0 10px rgba(168, 85, 247, 0.55);
+    animation: mbVerticalSpin 0.46s linear infinite;
   }
-  @keyframes cardWhirl {
-    0%   { transform: rotateY(0deg) scale(0.96); }
-    50%  { transform: rotateY(180deg) scale(1.06); }
-    100% { transform: rotateY(360deg) scale(0.96); }
+  .grid-card.spinning.alt .mb-frame {
+    border-color: #c084fc;
+    box-shadow: 0 0 12px rgba(192, 132, 252, 0.8), inset 0 0 10px rgba(56, 189, 248, 0.5);
   }
-  @keyframes pulseGift {
-    from { transform: scale(0.85); }
-    to   { transform: scale(1.18); }
+  .grid-card.spinning.slow-spin .mb-frame {
+    animation-duration: 0.9s !important;
+    border-color: #ffd54f;
+    box-shadow: 0 0 18px rgba(255, 213, 79, 0.92), inset 0 0 12px rgba(244, 63, 94, 0.55);
   }
-
+  .grid-card.spinning.ultra-slow-spin .mb-frame {
+    animation-duration: 1.55s !important;
+    border-width: 3px;
+    border-color: #fff8dc;
+    box-shadow: 0 0 24px #ffd54f, 0 0 40px #38bdf8, inset 0 0 14px rgba(255, 213, 79, 0.65);
+  }
+  @keyframes mbVerticalSpin {
+    0%   { transform: rotateX(0deg) scaleY(1); }
+    25%  { transform: rotateX(90deg) scaleY(0.94); }
+    50%  { transform: rotateX(180deg) scaleY(1); }
+    75%  { transform: rotateX(270deg) scaleY(0.94); }
+    100% { transform: rotateX(360deg) scaleY(1); }
+  }
   .grid-card.eliminated {
-    opacity: 0.28;
-    filter: brightness(0.45) grayscale(0.5);
+    opacity: 0.22;
+    filter: brightness(0.45) grayscale(0.6);
     transform: scale(0.92);
-    box-shadow: none;
   }
-
   .grid-card.finalist {
-    box-shadow: 0 0 24px #ffd54f, 0 0 42px #f43f5e !important;
-    border: 3.5px solid #fff !important;
-    z-index: 5;
+    z-index: 6;
   }
-
   .grid-card.winner-reveal {
-    animation: winnerPop 0.65s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
-    border: 3.5px solid #fff !important;
-    box-shadow: 0 0 32px #ffd54f, 0 0 65px #f59e0b !important;
     z-index: 25;
+    animation: mbWinnerPop 0.65s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
   }
-  @keyframes winnerPop {
-    0%   { transform: scale(0.8) rotateY(180deg); }
-    60%  { transform: scale(1.28) rotateY(0deg); }
-    100% { transform: scale(1.18) rotateY(0deg); }
+  .grid-card.winner-reveal .c-content {
+    opacity: 1;
+    filter: none;
+  }
+  .grid-card.winner-reveal .mb-frame {
+    opacity: 1;
+    border-width: 3.5px;
+    border-color: #ffd54f;
+    background: rgba(255, 213, 79, 0.14);
+    box-shadow: 0 0 28px #ffd54f, 0 0 54px rgba(56, 189, 248, 0.85), inset 0 0 18px rgba(255, 213, 79, 0.45);
+  }
+  @keyframes mbWinnerPop {
+    0%   { transform: rotateX(160deg) scale(0.8); }
+    60%  { transform: rotateX(0deg) scale(1.24); }
+    100% { transform: rotateX(0deg) scale(1.14); }
   }
 
   /* ================= 5. 사다리 타기 화면 ================= */
@@ -632,14 +622,6 @@
   .swipe-track.dragging .swipe-knob {
     transition: none;
   }
-  .swipe-status-text {
-    text-align: center;
-    font-size: 13px;
-    font-weight: 800;
-    color: #fde68a;
-    margin-top: 4px;
-    min-height: 17px;
-  }
 
   /* ================= 공용 모달 ================= */
   .modal-backdrop {
@@ -685,12 +667,6 @@
     background: linear-gradient(165deg, #1e1b4b 0%, #31103a 55%, #0c261c 100%);
     text-align: left;
     padding: 20px 16px;
-  }
-  .result-card.a2hs-style {
-    background: linear-gradient(165deg, #064e3b 0%, #1e1b4b 65%, #3a0b1b 100%);
-    text-align: left;
-    padding: 22px 18px 18px;
-    border-color: #6ee7b7;
   }
   @keyframes modalPop {
     0% { transform: scale(0.55); opacity: 0; }
@@ -739,73 +715,7 @@
   }
   .res-next-btn:active { transform: scale(0.96); }
 
-  /* ================= 📲 홈 화면 추가 가이드 모달 ================= */
-  .a2hs-warn {
-    background: rgba(245, 158, 11, 0.25);
-    border: 2px solid #fbbf24;
-    border-radius: 14px;
-    padding: 12px;
-    margin-bottom: 12px;
-    font-size: 13.5px;
-    line-height: 1.45;
-    color: #fef3c7;
-    font-weight: 700;
-  }
-  .a2hs-step {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 16px;
-    padding: 12px;
-    margin-bottom: 10px;
-  }
-  .a2hs-badge {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: #ffd54f;
-    color: #3a0b1b;
-    font-size: 17px;
-    font-weight: 900;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .a2hs-step-text {
-    font-size: 14.5px;
-    line-height: 1.4;
-    font-weight: 700;
-    color: #fff;
-  }
-  .a2hs-step-text b { color: #ffd54f; }
-  .share-chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    vertical-align: middle;
-    background: #2563eb;
-    color: #fff;
-    border-radius: 7px;
-    padding: 2px 7px;
-    font-size: 13px;
-    font-weight: 900;
-    margin: 0 2px;
-  }
-  .a2hs-arrow-hint {
-    text-align: center;
-    font-size: 14px;
-    font-weight: 900;
-    color: #6ee7b7;
-    margin: 6px 0 12px;
-    animation: bounceDown 0.9s ease-in-out infinite alternate;
-  }
-  @keyframes bounceDown {
-    from { transform: translateY(0); }
-    to   { transform: translateY(6px); }
-  }
+
 
   /* ================= 🎤 음성 스튜디오 모달 스타일 ================= */
   .vs-header {
@@ -928,8 +838,16 @@
   .vs-box { padding: 9px 10px !important; margin-bottom: 8px !important; }
   .vs-btn-grid { margin-top: 7px !important; }
   .vs-btn { padding: 8px 6px !important; font-size: 13px !important; }
-  .overview-grid { grid-template-columns: repeat(5, 1fr) !important; gap: 5px !important; max-height: none !important; overflow: hidden !important; }
+  .overview-grid { grid-template-columns: repeat(5, 1fr) !important; gap: 5px !important; max-height: 46dvh !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
   .ov-item { padding: 6px 2px !important; font-size: 12.5px !important; }
+  #screen-ladder { padding: calc(3px + var(--safe-top)) 3px calc(4px + var(--safe-bot)) 3px !important; }
+  #screen-ladder .event-header { margin-bottom: 2px !important; padding: 0 2px !important; }
+  #screen-ladder .event-title { font-size: clamp(18px, 5vw, 26px) !important; }
+  #screen-ladder .sub-bar { margin-top: 2px !important; }
+  #screen-ladder .ladder-stage { margin: 2px 0 3px !important; border-radius: 14px !important; border-width: 2px !important; }
+  #screen-ladder .swipe-area { padding: 2px 2px 0 2px !important; }
+  #screen-ladder .swipe-track { height: 52px !important; }
+  #screen-ladder .swipe-knob { width: 42px !important; height: 42px !important; top: 3px !important; left: 4px !important; font-size: 21px !important; }
 </style>
 </head>
 <body>
@@ -988,8 +906,6 @@
   </div>
 
   <div class="home-center">
-    <div class="home-prompt">👇 다음 차례! 3가지 게임 중 하나를 골라주세요 👇</div>
-
     <!-- 1) 둥근 룰렛 게임 -->
     <button class="game-choice-btn roulette-choice" onclick="openGame('roulette')">
       <div class="choice-graphic">
@@ -1120,7 +1036,6 @@
       <div class="swipe-knob" id="rouletteKnob">🎅</div>
       <div class="swipe-hint">👉 손가락으로 힘껏 밀어주세요! 👉</div>
     </div>
-    <div class="swipe-status-text" id="rouletteMsg">좌우로 슥~ 밀면 15초 동안 스릴 넘치게 돌아갑니다!</div>
   </div>
 </section>
 
@@ -1143,7 +1058,6 @@
       <div class="swipe-knob" id="cardsKnob">🎁</div>
       <div class="swipe-hint">👉 손가락으로 밀어서 카드 돌리기! 👉</div>
     </div>
-    <div class="swipe-status-text" id="cardsMsg">밀면 15초 동안 하나씩 멈추다 최후의 1칸이 당첨됩니다!</div>
   </div>
 </section>
 
@@ -1167,7 +1081,6 @@
       <div class="swipe-knob" id="ladderKnob">🛷</div>
       <div class="swipe-hint">👉 손가락으로 밀어 사다리 출발! 👉</div>
     </div>
-    <div class="swipe-status-text" id="ladderMsg">밀면 징글벨과 함께 눈썰매 산타가 3~4줄 확대로 내려갑니다!</div>
   </div>
 </section>
 
@@ -1180,8 +1093,6 @@
     <button class="res-next-btn" onclick="closeResultAndGoHome()">다음 차례로 (게임 선택) 👉</button>
   </div>
 </div>
-
-<!-- ==================== 📲 홈 화면에 추가 가이드 모달 ==================== -->
 
 <!-- ==================== 🎤 음성 스튜디오 모달 ==================== -->
 <div class="modal-backdrop" id="voiceModal">
@@ -1196,6 +1107,7 @@
         <div>
           <div class="vs-title">🤖 한국어 번호 자동 방송</div>
           <div class="vs-status" style="color:#fde68a;">당첨 번호와 꽝 멘트를 음성으로 안내</div>
+          <div id="ttsDiagText" class="vs-status" style="color:#93c5fd;">음성 엔진 확인 중...</div>
         </div>
         <button id="ttsToggleBtn" class="toggle-pill on" onclick="VoiceStudio.toggleTTS()">ON</button>
       </div>
@@ -1248,88 +1160,38 @@
 
 <script>
 /* ==========================================================================
-   0. 📲 홈 화면 추가(A2HS) + 크리스마스 앱 아이콘 자동 생성
+   0. 크리스마스 앱 아이콘 자동 생성
    ========================================================================== */
 const A2HS = (() => {
-  let deferredPrompt = null;
-
   function generateChristmasAppIcon() {
     try {
       const c = document.createElement('canvas');
       c.width = 180;
       c.height = 180;
       const ctx = c.getContext('2d');
-
       const grad = ctx.createLinearGradient(0, 0, 180, 180);
       grad.addColorStop(0, '#9f1239');
       grad.addColorStop(0.55, '#4c0519');
       grad.addColorStop(1, '#064e3b');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 180, 180);
-
       ctx.beginPath();
       ctx.arc(90, 78, 56, 0, Math.PI * 2);
       ctx.strokeStyle = '#ffd54f';
       ctx.lineWidth = 6;
       ctx.stroke();
-
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = '72px sans-serif';
       ctx.fillText('🎄', 90, 76);
-
       ctx.fillStyle = '#ffd54f';
       ctx.font = '900 24px -apple-system, sans-serif';
       ctx.fillText('26 성탄 이벤트', 90, 155);
-
       const link = document.getElementById('appleTouchIcon');
       if (link) link.href = c.toDataURL('image/png');
     } catch (e) {}
   }
-
-  function isStandalone() {
-    return window.navigator.standalone === true ||
-           (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-  }
-
-  function isInAppBrowser() {
-    const ua = navigator.userAgent || '';
-    return /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line/i.test(ua);
-  }
-
-  function init() {
-    generateChristmasAppIcon();
-    if (isStandalone()) {
-      const b1 = document.getElementById('setupA2hsBtn');
-      const b2 = document.getElementById('homeA2hsBtn');
-      if (b1) b1.style.display = 'none';
-      if (b2) b2.style.display = 'none';
-    }
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      deferredPrompt = e;
-    });
-  }
-
-  async function open() {
-    SoundFX.unlock();
-    SoundFX.playTick(1.2, 0.25);
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      return;
-    }
-    const warn = document.getElementById('a2hsInAppWarn');
-    if (warn) warn.style.display = isInAppBrowser() ? 'block' : 'none';
-    document.getElementById('a2hsModal').classList.add('open');
-  }
-
-  function close() {
-    document.getElementById('a2hsModal').classList.remove('open');
-  }
-
-  return { init, open, close };
+  return { init: generateChristmasAppIcon };
 })();
 
 /* ==========================================================================
@@ -1339,9 +1201,6 @@ const SoundFX = (() => {
   let ctx = null;
   let masterBus = null;
   let ttsUnlocked = false;
-  let ladderMusicTimer = null;
-  let ladderStepIdx = 0;
-  let ladderTempoMs = 170;
 
   function ensureContext() {
     if (!ctx) {
@@ -1383,13 +1242,9 @@ const SoundFX = (() => {
         src.start(0);
       } catch (e) {}
     }
-    if (!ttsUnlocked && 'speechSynthesis' in window) {
-      try {
-        const u = new SpeechSynthesisUtterance('');
-        u.volume = 0;
-        window.speechSynthesis.speak(u);
-        ttsUnlocked = true;
-      } catch (e) {}
+    if (!ttsUnlocked && window.VoiceStudio && typeof VoiceStudio.warmupTTS === 'function') {
+      VoiceStudio.warmupTTS();
+      ttsUnlocked = true;
     }
     if (window.VoiceStudio) {
       VoiceStudio.decodePending();
@@ -1436,118 +1291,6 @@ const SoundFX = (() => {
     filter.connect(nGain);
     nGain.connect(masterBus);
     noise.start(now);
-  }
-
-  // 사다리 가로 발판 꺾일 때 경쾌한 "띠링!" 효과음
-  function playLadderTurn(progress = 0) {
-    const c = ensureContext();
-    if (!c) return;
-    const now = c.currentTime;
-    const osc = c.createOscillator();
-    const g = c.createGain();
-    osc.type = 'sine';
-    const base = progress > 0.72 ? 520 : 760;
-    osc.frequency.setValueAtTime(base, now);
-    osc.frequency.exponentialRampToValueAtTime(base * 1.45, now + 0.09);
-    g.gain.setValueAtTime(0.36, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-    osc.connect(g);
-    g.connect(masterBus);
-    osc.start(now);
-    osc.stop(now + 0.13);
-  }
-
-  // 사다리 타기 전용 크리스마스 징글벨 배경음악! (후반부에 긴장감 있게 느려짐)
-  const JINGLE_MELODY = [
-    // E5 E5 E5 - | E5 E5 E5 - | E5 G5 C5 D5 | E5 - - -
-    659.25, 659.25, 659.25, 0,
-    659.25, 659.25, 659.25, 0,
-    659.25, 783.99, 523.25, 587.33,
-    659.25, 0, 0, 0,
-    // F5 F5 F5 F5 | F5 E5 E5 E5 | E5 D5 D5 E5 | D5 - G5 -
-    698.46, 698.46, 698.46, 698.46,
-    698.46, 659.25, 659.25, 659.25,
-    659.25, 587.33, 587.33, 659.25,
-    587.33, 0, 783.99, 0,
-    // E5 E5 E5 - | E5 E5 E5 - | E5 G5 C5 D5 | E5 - - -
-    659.25, 659.25, 659.25, 0,
-    659.25, 659.25, 659.25, 0,
-    659.25, 783.99, 523.25, 587.33,
-    659.25, 0, 0, 0,
-    // F5 F5 F5 F5 | F5 E5 E5 E5 | G5 G5 F5 D5 | C5 - - -
-    698.46, 698.46, 698.46, 698.46,
-    698.46, 659.25, 659.25, 659.25,
-    783.99, 783.99, 698.46, 587.33,
-    523.25, 0, 0, 0
-  ];
-
-  function startLadderMusic() {
-    stopLadderMusic();
-    ladderStepIdx = 0;
-    ladderTempoMs = 165;
-
-    function tickNote() {
-      const c = ensureContext();
-      if (!c) return;
-      const now = c.currentTime;
-      const freq = JINGLE_MELODY[ladderStepIdx % JINGLE_MELODY.length];
-
-      // 멜로디 크리스마스 벨/마림바 톤
-      if (freq > 0) {
-        const osc = c.createOscillator();
-        const osc2 = c.createOscillator();
-        const g = c.createGain();
-        osc.type = 'triangle';
-        osc2.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-        osc2.frequency.setValueAtTime(freq * 2, now);
-
-        const dur = Math.min(0.32, (ladderTempoMs / 1000) * 1.15);
-        g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(0.24, now + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-        osc.connect(g);
-        osc2.connect(g);
-        g.connect(masterBus);
-        osc.start(now);
-        osc2.start(now);
-        osc.stop(now + dur + 0.03);
-        osc2.stop(now + dur + 0.03);
-      }
-
-      // 2박자마다 경쾌한 베이스/심장박동 쿵!
-      if (ladderStepIdx % 2 === 0) {
-        const bass = c.createOscillator();
-        const bg = c.createGain();
-        bass.type = 'sine';
-        const isSlow = ladderTempoMs > 230;
-        bass.frequency.setValueAtTime(isSlow ? 130 : (ladderStepIdx % 4 === 0 ? 130.8 : 196.0), now);
-        bass.frequency.exponentialRampToValueAtTime(52, now + 0.14);
-        bg.gain.setValueAtTime(isSlow ? 0.55 : 0.25, now);
-        bg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-        bass.connect(bg);
-        bg.connect(masterBus);
-        bass.start(now);
-        bass.stop(now + 0.18);
-      }
-
-      ladderStepIdx++;
-      ladderMusicTimer = setTimeout(tickNote, ladderTempoMs);
-    }
-
-    tickNote();
-  }
-
-  function setLadderMusicTempo(ms) {
-    ladderTempoMs = ms;
-  }
-
-  function stopLadderMusic() {
-    if (ladderMusicTimer) {
-      clearTimeout(ladderMusicTimer);
-      ladderMusicTimer = null;
-    }
   }
 
   function playCardStop(remaining) {
@@ -1756,34 +1499,77 @@ const SoundFX = (() => {
   return {
     unlock, getContextAndBus, playTick, playCardStop,
     playWinApplause, playKkwangSound,
-    playLadderTurn, startLadderMusic, setLadderMusicTempo, stopLadderMusic
+    stopLadderMusic: () => {}
   };
 })();
 
 /* ==========================================================================
-   2. 🎤 통합 음성 스튜디오 (1: TTS + 2: 파일 업로드 + 3: 현장 녹음 + IndexedDB)
+   2. 🎤 통합 음성 스튜디오 v4.2 (녹음 무음컷 + 15MB MP3 스트리밍 + 모바일 TTS)
    ========================================================================== */
 const VoiceStudio = (() => {
   const TTS_KEY = 'xmas2026_tts_enabled';
   const DB_NAME = 'xmas2026_voice_db';
   const STORE_NAME = 'clips';
+  const MAX_FILE_BYTES = 25 * 1024 * 1024;
+  const STREAM_THRESHOLD = 2.5 * 1024 * 1024;
 
   let ttsEnabled = localStorage.getItem(TTS_KEY) !== 'false';
+  let cachedKoVoice = null;
+  let activeUtterance = null;
+  let keepAliveTimer = null;
+
   const clips = {
-    win:    { blob: null, name: '', audioBuffer: null, url: null },
-    kkwang: { blob: null, name: '', audioBuffer: null, url: null }
+    win:    { blob: null, name: '', audioBuffer: null, url: null, streamMode: false, isRecording: false },
+    kkwang: { blob: null, name: '', audioBuffer: null, url: null, streamMode: false, isRecording: false }
+  };
+
+  const streamEls = {
+    win: createStreamAudio(),
+    kkwang: createStreamAudio()
   };
 
   let activeSourceNode = null;
-  let activeHtmlAudio = null;
+  let activeStreamEl = null;
   let voiceTimers = [];
 
   let mediaRecorder = null;
   let recStream = null;
   let recChunks = [];
   let recordingKey = null;
+  let connectingKey = null;
   let recTimerId = null;
   let recSec = 0;
+
+  function createStreamAudio() {
+    const a = new Audio();
+    a.preload = 'auto';
+    a.playsInline = true;
+    a.setAttribute('playsinline', '');
+    return a;
+  }
+
+  function pickKoreanVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const list = window.speechSynthesis.getVoices() || [];
+    if (!list.length) return cachedKoVoice;
+    const exact = list.find(v => v.lang && v.lang.toLowerCase().replace('_', '-') === 'ko-kr' && /yuna|sora|google|korean|한국/i.test(v.name || ''));
+    const byLang = exact || list.find(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
+    const byName = byLang || list.find(v => /korean|한국|yuna|sora/i.test(v.name || ''));
+    if (byName) cachedKoVoice = byName;
+    return cachedKoVoice;
+  }
+
+  if ('speechSynthesis' in window) {
+    pickKoreanVoice();
+    try {
+      window.speechSynthesis.addEventListener('voiceschanged', () => {
+        pickKoreanVoice();
+        updateTTSDiag();
+      });
+    } catch (e) {
+      window.speechSynthesis.onvoiceschanged = () => { pickKoreanVoice(); updateTTSDiag(); };
+    }
+  }
 
   function openDB() {
     return new Promise((resolve, reject) => {
@@ -1791,20 +1577,18 @@ const VoiceStudio = (() => {
       const req = indexedDB.open(DB_NAME, 1);
       req.onupgradeneeded = e => {
         const db = e.target.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME);
-        }
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
   }
 
-  async function saveClipToDB(key, blob, name) {
+  async function saveClipToDB(key, blob, name, isRecording) {
     try {
       const db = await openDB();
       const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).put({ blob, name }, key);
+      tx.objectStore(STORE_NAME).put({ blob, name, isRecording: !!isRecording }, key);
     } catch (e) {}
   }
 
@@ -1825,37 +1609,77 @@ const VoiceStudio = (() => {
         req.onsuccess = () => {
           const item = req.result;
           if (item && item.blob) {
-            setClipLocal(key, item.blob, item.name || '저장된 음성');
+            setClipLocal(key, item.blob, item.name || '저장된 음성', !!item.isRecording);
           }
         };
       });
     } catch (e) {}
   }
 
-  function setClipLocal(key, blob, name) {
+  function trimLeadingSilence(ctx, audioBuffer) {
+    try {
+      const sr = audioBuffer.sampleRate;
+      const len = audioBuffer.length;
+      const chCount = audioBuffer.numberOfChannels;
+      const maxScan = Math.min(len, Math.floor(sr * 0.85));
+      const threshold = 0.015;
+      let firstSound = maxScan;
+
+      for (let c = 0; c < chCount; c++) {
+        const data = audioBuffer.getChannelData(c);
+        for (let i = 0; i < firstSound; i++) {
+          if (Math.abs(data[i]) >= threshold) {
+            firstSound = i;
+            break;
+          }
+        }
+      }
+      const margin = Math.floor(sr * 0.015);
+      const cutStart = Math.max(0, firstSound - margin);
+      if (cutStart < Math.floor(sr * 0.03) || cutStart >= len - Math.floor(sr * 0.12)) {
+        return audioBuffer;
+      }
+      const newLen = len - cutStart;
+      const trimmed = ctx.createBuffer(chCount, newLen, sr);
+      for (let c = 0; c < chCount; c++) {
+        trimmed.getChannelData(c).set(audioBuffer.getChannelData(c).subarray(cutStart));
+      }
+      return trimmed;
+    } catch (e) {
+      return audioBuffer;
+    }
+  }
+
+  function setClipLocal(key, blob, name, isRecording = false) {
     if (clips[key].url) {
       try { URL.revokeObjectURL(clips[key].url); } catch (e) {}
     }
-    clips[key] = {
-      blob,
-      name,
-      audioBuffer: null,
-      url: URL.createObjectURL(blob)
-    };
-    decodeClip(key);
+    const url = URL.createObjectURL(blob);
+    const streamMode = blob.size > STREAM_THRESHOLD;
+    clips[key] = { blob, name, audioBuffer: null, url, streamMode, isRecording: !!isRecording };
+
+    try {
+      streamEls[key].pause();
+      streamEls[key].src = url;
+      streamEls[key].load();
+    } catch (e) {}
+
+    if (!streamMode) decodeClip(key);
     updateUI();
   }
 
   async function decodeClip(key) {
     const item = clips[key];
-    if (!item || !item.blob || item.audioBuffer) return;
+    if (!item || !item.blob || item.streamMode || item.audioBuffer) return;
     const { ctx } = SoundFX.getContextAndBus();
     if (!ctx) return;
     try {
       const arrBuf = await item.blob.arrayBuffer();
       const decoded = await ctx.decodeAudioData(arrBuf.slice(0));
-      item.audioBuffer = decoded;
-    } catch (e) {}
+      item.audioBuffer = item.isRecording ? trimLeadingSilence(ctx, decoded) : decoded;
+    } catch (e) {
+      item.streamMode = true;
+    }
   }
 
   function decodePending() {
@@ -1863,37 +1687,103 @@ const VoiceStudio = (() => {
     decodeClip('kkwang');
   }
 
+  function stopKeepAlive() {
+    if (keepAliveTimer) { clearInterval(keepAliveTimer); keepAliveTimer = null; }
+  }
+
+  function startKeepAlive() {
+    stopKeepAlive();
+    if (!ttsEnabled || !('speechSynthesis' in window)) return;
+    keepAliveTimer = setInterval(() => {
+      try {
+        const s = window.speechSynthesis;
+        if (s && s.paused) s.resume();
+      } catch (e) {}
+    }, 4200);
+  }
+
+  function warmupTTS() {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      const synth = window.speechSynthesis;
+      pickKoreanVoice();
+      if (synth.paused) synth.resume();
+      const u = new SpeechSynthesisUtterance(' ');
+      u.lang = 'ko-KR';
+      u.volume = 0.01;
+      u.rate = 10;
+      synth.speak(u);
+    } catch (e) {}
+  }
+
+  function prepareForTurn() {
+    warmupTTS();
+    startKeepAlive();
+    ['win', 'kkwang'].forEach(key => {
+      const item = clips[key];
+      const el = streamEls[key];
+      if (item && item.blob && el && el.src) {
+        try {
+          el.muted = true;
+          el.currentTime = 0;
+          const p = el.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => { el.pause(); el.currentTime = 0; el.muted = false; })
+             .catch(() => { el.muted = false; });
+          } else {
+            el.pause(); el.currentTime = 0; el.muted = false;
+          }
+        } catch (e) { el.muted = false; }
+      }
+    });
+  }
+
   function stopAll() {
+    stopKeepAlive();
     voiceTimers.forEach(t => clearTimeout(t));
     voiceTimers = [];
     if (activeSourceNode) {
-      try { activeSourceNode.stop(); } catch (e) {}
+      try { activeSourceNode.onended = null; activeSourceNode.stop(); } catch (e) {}
       activeSourceNode = null;
     }
-    if (activeHtmlAudio) {
-      try { activeHtmlAudio.pause(); activeHtmlAudio.currentTime = 0; } catch (e) {}
-      activeHtmlAudio = null;
+    if (activeStreamEl) {
+      try { activeStreamEl.onended = null; activeStreamEl.onerror = null; activeStreamEl.pause(); activeStreamEl.currentTime = 0; } catch (e) {}
+      activeStreamEl = null;
     }
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
+    activeUtterance = null;
   }
 
   function speakKorean(text) {
     if (!ttsEnabled || !('speechSynthesis' in window)) return;
     try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ko-KR';
-      u.rate = 0.98;
-      u.pitch = 1.08;
-      u.volume = 1.0;
-
-      const voices = window.speechSynthesis.getVoices();
-      const koVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
-      if (koVoice) u.voice = koVoice;
-
-      window.speechSynthesis.speak(u);
+      const synth = window.speechSynthesis;
+      const wasBusy = synth.speaking || synth.pending;
+      if (wasBusy) synth.cancel();
+      const run = () => {
+        try {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ko-KR';
+          u.rate = 0.98;
+          u.pitch = 1.06;
+          u.volume = 1.0;
+          const v = pickKoreanVoice();
+          if (v) u.voice = v;
+          activeUtterance = u;
+          u.onend = () => { if (activeUtterance === u) activeUtterance = null; };
+          u.onerror = () => { if (activeUtterance === u) activeUtterance = null; };
+          if (synth.paused) synth.resume();
+          synth.speak(u);
+        } catch (e) {}
+      };
+      if (wasBusy) {
+        const t = setTimeout(run, 75);
+        voiceTimers.push(t);
+      } else {
+        run();
+      }
     } catch (e) {}
   }
 
@@ -1903,9 +1793,11 @@ const VoiceStudio = (() => {
       if (onEnded) onEnded();
       return false;
     }
+    let done = false;
+    const finish = () => { if (!done) { done = true; if (onEnded) onEnded(); } };
 
     const { ctx, bus } = SoundFX.getContextAndBus();
-    if (ctx && item.audioBuffer) {
+    if (!item.streamMode && ctx && item.audioBuffer) {
       try {
         const src = ctx.createBufferSource();
         src.buffer = item.audioBuffer;
@@ -1915,7 +1807,7 @@ const VoiceStudio = (() => {
         g.connect(bus);
         src.onended = () => {
           if (activeSourceNode === src) activeSourceNode = null;
-          if (onEnded) onEnded();
+          finish();
         };
         activeSourceNode = src;
         src.start(0);
@@ -1923,68 +1815,89 @@ const VoiceStudio = (() => {
       } catch (e) {}
     }
 
-    if (item.url) {
+    const el = streamEls[key];
+    if (el && item.url) {
       try {
-        const a = new Audio(item.url);
-        a.volume = 1.0;
-        a.onended = () => {
-          if (activeHtmlAudio === a) activeHtmlAudio = null;
-          if (onEnded) onEnded();
-        };
-        activeHtmlAudio = a;
-        a.play().catch(() => { if (onEnded) onEnded(); });
+        if (el.src !== item.url) el.src = item.url;
+        el.pause();
+        el.muted = false;
+        el.volume = 1.0;
+        el.currentTime = 0;
+        el.onended = () => { if (activeStreamEl === el) activeStreamEl = null; finish(); };
+        el.onerror = () => { if (activeStreamEl === el) activeStreamEl = null; finish(); };
+        activeStreamEl = el;
+        const p = el.play();
+        if (p && typeof p.catch === 'function') p.catch(() => finish());
         return true;
       } catch (e) {}
     }
-    if (onEnded) onEnded();
+    finish();
     return false;
   }
 
-  function playWinSequence(giftNum) {
+  function isResultOpen() {
+    const m = document.getElementById('resultModal');
+    return !!(m && m.classList.contains('open'));
+  }
+
+  function playWinSequence(giftNum, isTest = false) {
     stopAll();
     const hasCustom = !!clips.win.blob;
     const t1 = setTimeout(() => {
       if (hasCustom) {
         playCustomClip('win', () => {
-          if (ttsEnabled) {
+          if (ttsEnabled && (isTest || isResultOpen())) {
             speakKorean(`${giftNum}번 선물 당첨! 축하합니다!`);
           }
         });
       } else if (ttsEnabled) {
         speakKorean(`축하합니다! ${giftNum}번 선물에 당첨되셨습니다! 메리 크리스마스!`);
       }
-    }, 850);
+    }, hasCustom ? 650 : 800);
     voiceTimers.push(t1);
   }
 
-  function playKkwangSequence() {
+  function playKkwangSequence(isTest = false) {
     stopAll();
     const hasCustom = !!clips.kkwang.blob;
     const t1 = setTimeout(() => {
       if (hasCustom) {
         playCustomClip('kkwang', () => {
-          if (ttsEnabled) {
+          if (ttsEnabled && (isTest || isResultOpen())) {
             speakKorean('아쉽지만 다음 기회에요!');
           }
         });
       } else if (ttsEnabled) {
         speakKorean('아이쿠! 꽝입니다! 아쉽지만 다음 기회에요!');
       }
-    }, 780);
+    }, hasCustom ? 650 : 750);
     voiceTimers.push(t1);
   }
 
   function handleFileUpload(key, inputEl) {
     SoundFX.unlock();
     const file = inputEl.files && inputEl.files[0];
-    if (!file) return;
-    setClipLocal(key, file, `📁 ${file.name}`);
-    saveClipToDB(key, file, `📁 ${file.name}`);
     inputEl.value = '';
+    if (!file) return;
+    if (file.size > MAX_FILE_BYTES) {
+      alert('음성 파일은 최대 25MB까지 지원합니다. 더 작은 MP3 파일을 선택해 주세요!');
+      return;
+    }
+    const isAudio = (file.type && file.type.startsWith('audio/')) || /\.(mp3|m4a|wav|aac|ogg|flac|mp4|webm)$/i.test(file.name || '');
+    if (!isAudio) {
+      alert('오디오 파일(MP3, M4A, WAV 등)만 선택할 수 있습니다.');
+      return;
+    }
+    const mb = (file.size / (1024 * 1024)).toFixed(1);
+    const modeTag = file.size > STREAM_THRESHOLD ? '스트리밍' : '즉시재생';
+    const label = `📁 ${file.name} (${mb}MB · ${modeTag})`;
+    setClipLocal(key, file, label, false);
+    saveClipToDB(key, file, label, false);
   }
 
   async function toggleRecord(key) {
     SoundFX.unlock();
+    if (connectingKey) return;
     if (recordingKey) {
       const wasSame = (recordingKey === key);
       stopRecording();
@@ -1992,17 +1905,22 @@ const VoiceStudio = (() => {
     }
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      alert('이 환경에서는 직접 녹음이 제한되어 있습니다.\n깃허브 주소(https)로 사파리에서 열거나, [📁 파일 선택]을 이용해 주세요!');
+      alert('이 환경에서는 직접 녹음이 제한되어 있습니다.\nHTTPS 사파리/크롬에서 열거나 [📁 파일 선택]을 이용해 주세요!');
       return;
     }
 
     try {
-      recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      connectingKey = key;
+      updateUI();
+      recStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
       const candidates = ['audio/mp4', 'audio/aac', 'audio/webm;codecs=opus', 'audio/webm', ''];
       const mimeType = candidates.find(m => !m || (window.MediaRecorder && MediaRecorder.isTypeSupported(m))) || '';
 
       recChunks = [];
       mediaRecorder = mimeType ? new MediaRecorder(recStream, { mimeType }) : new MediaRecorder(recStream);
+      connectingKey = null;
       recordingKey = key;
       recSec = 0;
 
@@ -2012,18 +1930,19 @@ const VoiceStudio = (() => {
 
       mediaRecorder.onstop = () => {
         const savedKey = key;
+        const savedSec = Math.max(1, recSec);
         const finalType = (mediaRecorder && mediaRecorder.mimeType) || mimeType || 'audio/mp4';
         const blob = new Blob(recChunks, { type: finalType });
         cleanupMic();
         if (blob.size > 200) {
-          const label = `🎙️ 현장 녹음 완료 (${Math.max(1, recSec)}초)`;
-          setClipLocal(savedKey, blob, label);
-          saveClipToDB(savedKey, blob, label);
+          const label = `🎙️ 현장 녹음 완료 (${savedSec}초 · 무음제거)`;
+          setClipLocal(savedKey, blob, label, true);
+          saveClipToDB(savedKey, blob, label, true);
         }
         updateUI();
       };
 
-      mediaRecorder.start();
+      mediaRecorder.start(250);
       updateUI();
 
       recTimerId = setInterval(() => {
@@ -2031,11 +1950,10 @@ const VoiceStudio = (() => {
         updateUI();
         if (recSec >= 15) stopRecording();
       }, 1000);
-
     } catch (err) {
       cleanupMic();
       updateUI();
-      alert('마이크 권한을 허용해 주세요! 또는 [📁 파일 선택]으로 아이폰 음성 메모를 불러와 사용하실 수 있습니다.');
+      alert('마이크 권한을 허용해 주세요! 또는 [📁 파일 선택]으로 MP3/음성 메모를 불러올 수 있습니다.');
     }
   }
 
@@ -2047,6 +1965,7 @@ const VoiceStudio = (() => {
       cleanupMic();
     }
     recordingKey = null;
+    connectingKey = null;
     updateUI();
   }
 
@@ -2058,6 +1977,7 @@ const VoiceStudio = (() => {
     }
     mediaRecorder = null;
     recordingKey = null;
+    connectingKey = null;
   }
 
   function previewClip(key) {
@@ -2071,7 +1991,8 @@ const VoiceStudio = (() => {
     if (clips[key].url) {
       try { URL.revokeObjectURL(clips[key].url); } catch (e) {}
     }
-    clips[key] = { blob: null, name: '', audioBuffer: null, url: null };
+    try { streamEls[key].pause(); streamEls[key].removeAttribute('src'); } catch (e) {}
+    clips[key] = { blob: null, name: '', audioBuffer: null, url: null, streamMode: false, isRecording: false };
     deleteClipFromDB(key);
     updateUI();
   }
@@ -2082,7 +2003,8 @@ const VoiceStudio = (() => {
     localStorage.setItem(TTS_KEY, String(ttsEnabled));
     updateUI();
     if (ttsEnabled) {
-      speakKorean('성탄절 가족 나눔 이벤트, 자동 음성 안내가 켜졌습니다!');
+      warmupTTS();
+      speakKorean('성탄절 가족 나눔 이벤트, 한국어 자동 음성 안내가 켜졌습니다!');
     } else {
       stopAll();
     }
@@ -2090,13 +2012,36 @@ const VoiceStudio = (() => {
 
   function testFull(kind) {
     SoundFX.unlock();
+    warmupTTS();
     stopAll();
     if (kind === 'win') {
       SoundFX.playWinApplause();
-      playWinSequence(7);
+      playWinSequence(7, true);
     } else {
       SoundFX.playKkwangSound();
-      playKkwangSequence();
+      playKkwangSequence(true);
+    }
+  }
+
+  function updateTTSDiag() {
+    const el = document.getElementById('ttsDiagText');
+    if (!el) return;
+    if (!('speechSynthesis' in window)) {
+      el.style.color = '#fca5a5';
+      el.textContent = '⚠️ 이 브라우저는 자동방송 미지원 (Safari/Chrome 권장)';
+      return;
+    }
+    const isInApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line/i.test(navigator.userAgent || '');
+    const v = pickKoreanVoice();
+    if (isInApp) {
+      el.style.color = '#fbbf24';
+      el.textContent = '⚠️ 인앱 브라우저는 방송이 막힐 수 있음 (Safari/Chrome 권장)';
+    } else if (v) {
+      el.style.color = '#86efac';
+      el.textContent = `✅ 한국어 음성 준비됨 (${v.name})`;
+    } else {
+      el.style.color = '#93c5fd';
+      el.textContent = 'ℹ️ 한국어 기본 엔진 대기 중 (터치 시 자동 활성화)';
     }
   }
 
@@ -2106,6 +2051,7 @@ const VoiceStudio = (() => {
       ttsBtn.textContent = ttsEnabled ? 'ON' : 'OFF';
       ttsBtn.className = 'toggle-pill ' + (ttsEnabled ? 'on' : 'off');
     }
+    updateTTSDiag();
 
     ['win', 'kkwang'].forEach(key => {
       const cap = key === 'win' ? 'Win' : 'Kkwang';
@@ -2125,7 +2071,10 @@ const VoiceStudio = (() => {
         actEl.style.display = 'none';
       }
 
-      if (recordingKey === key) {
+      if (connectingKey === key) {
+        recBtn.textContent = '⏳ 마이크 연결 중...';
+        recBtn.classList.remove('recording');
+      } else if (recordingKey === key) {
         recBtn.textContent = `⏹ 녹음 중지 (${recSec}초)`;
         recBtn.classList.add('recording');
       } else {
@@ -2147,11 +2096,17 @@ const VoiceStudio = (() => {
     document.getElementById('voiceModal').classList.remove('open');
   }
 
+  function onBackground() {
+    if (recordingKey) stopRecording();
+    stopAll();
+  }
+
   loadAllFromDB();
 
   return {
     open, close, toggleTTS, toggleRecord, handleFileUpload,
     previewClip, deleteClip, testFull, decodePending,
+    warmupTTS, prepareForTurn, onBackground,
     playWinSequence, playKkwangSequence, stopAll
   };
 })();
@@ -2198,11 +2153,18 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return false;
     const parsed = JSON.parse(raw);
-    if (parsed && Array.isArray(parsed.slots) && parsed.slots.length > 0) {
+    const g = Number(parsed && parsed.giftCount);
+    const k = Number(parsed && parsed.kkwangCount);
+    const slotsOk = parsed && Array.isArray(parsed.slots) &&
+      Number.isInteger(g) && g >= 4 && g <= 30 &&
+      Number.isInteger(k) && k >= 0 && k <= 6 &&
+      parsed.slots.length === (g + k) &&
+      parsed.slots.every(s => s && (s.type === 'gift' || s.type === 'kkwang') && typeof s.won === 'boolean');
+    if (slotsOk) {
       state = {
-        giftCount: parsed.giftCount,
-        kkwangCount: parsed.kkwangCount,
-        turnCount: parsed.turnCount || 0,
+        giftCount: g,
+        kkwangCount: k,
+        turnCount: Math.max(0, Number(parsed.turnCount) || 0),
         slots: parsed.slots
       };
       setupGiftCount = state.giftCount;
@@ -2332,6 +2294,7 @@ function openSetupFromHome() {
 
 function goHome() {
   if (isBusy) return;
+  if (typeof clearCardTimers === 'function') clearCardTimers();
   SoundFX.stopLadderMusic();
   VoiceStudio.stopAll();
   updateAllStatusTexts();
@@ -2364,7 +2327,6 @@ function openGame(mode) {
   updateAllStatusTexts();
   if (mode === 'roulette') {
     showScreen('screen-roulette');
-    document.getElementById('rouletteMsg').textContent = '좌우로 슥~ 밀면 15초 동안 스릴 넘치게 돌아갑니다!';
     resetSwipeTrack('rouletteSwipe', 'rouletteKnob');
     requestAnimationFrame(() => {
       resizeWheelCanvas();
@@ -2372,12 +2334,10 @@ function openGame(mode) {
     });
   } else if (mode === 'cards') {
     showScreen('screen-cards');
-    document.getElementById('cardsMsg').textContent = '밀면 15초 동안 하나씩 멈추다 최후의 1칸이 당첨됩니다!';
     resetSwipeTrack('cardsSwipe', 'cardsKnob');
     renderCardGrid();
   } else if (mode === 'ladder') {
     showScreen('screen-ladder');
-    document.getElementById('ladderMsg').textContent = '밀면 징글벨과 함께 눈썰매 산타가 3~4줄 확대로 내려갑니다!';
     document.getElementById('ladderZoomBadge').classList.remove('show');
     resetSwipeTrack('ladderSwipe', 'ladderKnob');
     requestAnimationFrame(() => {
@@ -2458,6 +2418,9 @@ function setupSwipeControl(trackId, knobId, onTrigger) {
     if (dist > 45 || velocity > 0.35) {
       knob.style.transform = `translateX(${getMaxX()}px)`;
       track.classList.add('disabled');
+      if (window.VoiceStudio && typeof VoiceStudio.prepareForTurn === 'function') {
+        VoiceStudio.prepareForTurn();
+      }
       const power = Math.min(1.5, Math.max(0.7, velocity));
       onTrigger(power);
     } else {
@@ -2617,8 +2580,6 @@ function spinRoulette(power = 1) {
 
   isBusy = true;
   document.getElementById('rouletteBackBtn').disabled = true;
-  const msgEl = document.getElementById('rouletteMsg');
-  msgEl.textContent = '🔥 쌩쌩 돌아갑니다! 과연 어떤 선물이 나올까요?!';
 
   const targetIdx = candidates[Math.floor(Math.random() * candidates.length)];
   const total = state.slots.length;
@@ -2659,12 +2620,6 @@ function spinRoulette(power = 1) {
     wheelRotation = startRot + (targetRot - startRot) * eased;
     drawWheel(wheelRotation);
 
-    if (t > 0.62 && t < 0.85) {
-      msgEl.textContent = '💓 점점 느려집니다!! 두근두근두근!!';
-    } else if (t >= 0.85) {
-      msgEl.textContent = '😱 어! 어! 제발 멈춰라~!! (초긴장!!)';
-    }
-
     const curSliceIdx = getSliceUnderPointer(wheelRotation);
     if (curSliceIdx !== lastSliceIdx) {
       lastSliceIdx = curSliceIdx;
@@ -2694,9 +2649,17 @@ function spinRoulette(power = 1) {
 }
 
 /* ==========================================================================
-   7. 게임 2: 초대형 카드 번호 게임 (15초 초긴장 극저속 피날레!)
+   7. 게임 2: 메가박스 수직 회전 카드 번호 게임 (15초 초긴장 극저속 피날레!)
    ========================================================================== */
+let cardTimers = [];
+
+function clearCardTimers() {
+  cardTimers.forEach(id => clearTimeout(id));
+  cardTimers = [];
+}
+
 function renderCardGrid() {
+  clearCardTimers();
   const grid = document.getElementById('cardGrid');
   grid.innerHTML = '';
 
@@ -2719,6 +2682,7 @@ function renderCardGrid() {
 
     const label = s.type === 'kkwang' ? '꽝' : s.number;
     card.innerHTML = `
+      <div class="mb-frame"></div>
       <div class="c-content">
         <span class="c-gift">${s.icon}</span>
         <span class="c-num">${label}</span>
@@ -2734,10 +2698,9 @@ function startCardGame() {
   const candidates = getTargetCandidates();
   if (!candidates.length || getRemainingGifts().length === 0) return;
 
+  clearCardTimers();
   isBusy = true;
   document.getElementById('cardsBackBtn').disabled = true;
-  const msgEl = document.getElementById('cardsMsg');
-  msgEl.textContent = '🌪️ 모든 카드가 빙글빙글! 하나씩 탈락합니다...!';
 
   const cardEls = Array.from(document.querySelectorAll('#cardGrid .grid-card'));
   const winnerIdx = candidates[Math.floor(Math.random() * candidates.length)];
@@ -2751,14 +2714,15 @@ function startCardGame() {
   eligible.forEach(idx => {
     const el = cardEls[idx];
     el.classList.remove('eliminated', 'finalist', 'winner-reveal', 'slow-spin', 'ultra-slow-spin');
-    el.style.animationDelay = (Math.random() * 0.25).toFixed(2) + 's';
+    const frame = el.querySelector('.mb-frame');
+    if (frame) frame.style.animationDelay = (Math.random() * 0.36).toFixed(2) + 's';
     el.classList.add('spinning');
   });
   SoundFX.playTick(1.3, 0.45);
 
   const M = losers.length;
   if (M === 0) {
-    setTimeout(() => revealFinalCard(cardEls[winnerIdx], winnerIdx), 3500);
+    cardTimers.push(setTimeout(() => revealFinalCard(cardEls[winnerIdx], winnerIdx), 3500));
     return;
   }
 
@@ -2770,7 +2734,7 @@ function startCardGame() {
     const frac = Math.pow((step + 1) / M, 1.72);
     const delay = Math.round(firstDrop + (lastDrop - firstDrop) * frac);
 
-    setTimeout(() => {
+    cardTimers.push(setTimeout(() => {
       const el = cardEls[loserIdx];
       el.classList.remove('spinning', 'finalist', 'slow-spin', 'ultra-slow-spin');
       el.classList.add('eliminated');
@@ -2778,27 +2742,21 @@ function startCardGame() {
       remainingCount--;
       SoundFX.playCardStop(remainingCount);
 
-      if (remainingCount === 4) {
-        msgEl.textContent = '💓 4칸 남았습니다! 회전이 느려집니다...';
-        markRemainingFinalists(cardEls, 'slow-spin');
-      } else if (remainingCount === 3) {
-        msgEl.textContent = '💓 단 3칸!! 심장이 쫄깃해집니다!!';
+      if (remainingCount === 4 || remainingCount === 3) {
         markRemainingFinalists(cardEls, 'slow-spin');
       } else if (remainingCount === 2) {
-        msgEl.textContent = '🔥 최후의 2칸!! 과연 어느 쪽이 남을까요?!';
         markRemainingFinalists(cardEls, 'ultra-slow-spin');
       } else if (remainingCount === 1) {
-        msgEl.textContent = '😱 마지막 1칸 결정!! 두구두구두구...!!';
         const winEl = cardEls[winnerIdx];
         winEl.classList.add('ultra-slow-spin');
 
-        setTimeout(() => SoundFX.playCardStop(2), 750);
-        setTimeout(() => SoundFX.playCardStop(2), 1550);
-        setTimeout(() => {
+        cardTimers.push(setTimeout(() => SoundFX.playCardStop(2), 750));
+        cardTimers.push(setTimeout(() => SoundFX.playCardStop(2), 1550));
+        cardTimers.push(setTimeout(() => {
           revealFinalCard(winEl, winnerIdx);
-        }, 2400);
+        }, 2400));
       }
-    }, delay);
+    }, delay));
   });
 }
 
@@ -2819,438 +2777,16 @@ function revealFinalCard(winnerEl, winnerIdx) {
   winnerEl.classList.add('winner-reveal');
   SoundFX.playCardStop(1);
 
-  setTimeout(() => {
+  cardTimers.push(setTimeout(() => {
     finishTurn(winnerIdx);
-  }, 1000);
+  }, 1000));
 }
 
 /* ==========================================================================
-   8. 게임 3: 사다리 타기 (전체 뷰 -> 징글벨 음악 + 3~4줄 확대 추적 -> 막판 초저속!)
+   8. 게임 3: 사다리 타기 (외부 모듈 ladder.js에서 자동 연동)
    ========================================================================== */
-const ladderCanvas = document.getElementById('ladderCanvas');
-const ladderCtx = ladderCanvas.getContext('2d');
-let ladderViewW = 350;
-let ladderViewH = 480;
-let ladderData = null;
-
-function resizeLadderCanvas() {
-  const stage = document.getElementById('ladderStage');
-  ladderViewW = Math.max(260, stage.clientWidth);
-  ladderViewH = Math.max(300, stage.clientHeight);
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  ladderCanvas.width = Math.round(ladderViewW * dpr);
-  ladderCanvas.height = Math.round(ladderViewH * dpr);
-  ladderCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-
-function generateLadderData(targetBottomCol) {
-  const numCols = state.slots.length;
-  const colW = 100;
-  const padX = 72;
-  const worldW = padX * 2 + (numCols - 1) * colW;
-  // 전체 뷰에서 모바일 세로 화면 비율에 꽉 차도록 월드 높이 자동 계산
-  const aspectH = Math.round(worldW * (ladderViewH / Math.max(200, ladderViewW)) * 0.98);
-  const worldH = Math.max(1650, Math.min(3400, aspectH));
-
-  const topY = 105;
-  const bottomY = worldH - 185;
-  const levels = 24;
-  const levelStep = (bottomY - topY - 120) / (levels - 1);
-
-  let best = null;
-  for (let attempt = 0; attempt < 18; attempt++) {
-    const rungs = [];
-    for (let lv = 0; lv < levels; lv++) {
-      const baseY = topY + 60 + lv * levelStep;
-      let c = 0;
-      while (c < numCols - 1) {
-        if (Math.random() < 0.45) {
-          const y = baseY + (Math.random() - 0.5) * Math.min(18, levelStep * 0.32);
-          rungs.push({ col: c, y });
-          c += 2; // 인접 발판 겹침 방지
-        } else {
-          c += 1;
-        }
-      }
-    }
-    rungs.sort((a, b) => a.y - b.y);
-
-    // 도착 당첨 칸에서 거꾸로 올라가 출발 줄 계산 (수학적 1:1 대응 보장!)
-    let cur = targetBottomCol;
-    for (let i = rungs.length - 1; i >= 0; i--) {
-      if (rungs[i].col === cur) cur = cur + 1;
-      else if (rungs[i].col + 1 === cur) cur = cur - 1;
-    }
-    const startCol = cur;
-
-    const xOf = col => padX + col * colW;
-    const points = [{ x: xOf(startCol), y: topY, isHoriz: false }];
-    let fwd = startCol;
-    let turns = 0;
-
-    for (let i = 0; i < rungs.length; i++) {
-      const r = rungs[i];
-      if (r.col === fwd) {
-        points.push({ x: xOf(fwd), y: r.y, isHoriz: false });
-        fwd = fwd + 1;
-        points.push({ x: xOf(fwd), y: r.y, isHoriz: true });
-        turns++;
-      } else if (r.col + 1 === fwd) {
-        points.push({ x: xOf(fwd), y: r.y, isHoriz: false });
-        fwd = fwd - 1;
-        points.push({ x: xOf(fwd), y: r.y, isHoriz: true });
-        turns++;
-      }
-    }
-    points.push({ x: xOf(fwd), y: bottomY, isHoriz: false });
-
-    const candidate = {
-      numCols, colW, padX, topY, bottomY, worldW, worldH,
-      rungs, startCol, targetCol: targetBottomCol, points, turns
-    };
-    if (!best || turns > best.turns) best = candidate;
-    if (turns >= 9) break;
-  }
-
-  const cumLen = [0];
-  let totalLen = 0;
-  for (let i = 1; i < best.points.length; i++) {
-    const dx = best.points[i].x - best.points[i - 1].x;
-    const dy = best.points[i].y - best.points[i - 1].y;
-    totalLen += Math.hypot(dx, dy);
-    cumLen.push(totalLen);
-  }
-  best.cumLen = cumLen;
-  best.totalLen = totalLen;
-  return best;
-}
-
-function getOverviewCamera(ld) {
-  const sx = (ladderViewW - 14) / ld.worldW;
-  const sy = (ladderViewH - 14) / ld.worldH;
-  const scale = Math.min(sx, sy);
-  return { x: ld.worldW / 2, y: ld.worldH / 2, scale };
-}
-
-function sampleLadderPoint(ld, progress) {
-  const dist = Math.max(0, Math.min(ld.totalLen, progress * ld.totalLen));
-  const pts = ld.points;
-  const cum = ld.cumLen;
-
-  let seg = 1;
-  while (seg < cum.length - 1 && cum[seg] < dist) seg++;
-  const prevLen = cum[seg - 1];
-  const segLen = Math.max(0.0001, cum[seg] - prevLen);
-  const f = (dist - prevLen) / segLen;
-  const p0 = pts[seg - 1];
-  const p1 = pts[seg];
-  return {
-    x: p0.x + (p1.x - p0.x) * f,
-    y: p0.y + (p1.y - p0.y) * f,
-    segIdx: seg,
-    isHoriz: p1.isHoriz
-  };
-}
-
-function drawRoundedRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
-function renderLadderScene(ld, cam, trailProgress, arrivedFlash = false) {
-  const ctx = ladderCtx;
-  ctx.clearRect(0, 0, ladderViewW, ladderViewH);
-
-  ctx.save();
-  ctx.translate(ladderViewW / 2, ladderViewH / 2);
-  ctx.scale(cam.scale, cam.scale);
-  ctx.translate(-cam.x, -cam.y);
-
-  const xOf = col => ld.padX + col * ld.colW;
-
-  // 1) 세로 사다리 기둥
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(186, 230, 253, 0.72)';
-  ctx.lineWidth = 8;
-  for (let c = 0; c < ld.numCols; c++) {
-    const x = xOf(c);
-    ctx.beginPath();
-    ctx.moveTo(x, ld.topY);
-    ctx.lineTo(x, ld.bottomY);
-    ctx.stroke();
-  }
-
-  // 2) 가로 발판 (크리스마스 골드-스카이)
-  ctx.strokeStyle = 'rgba(253, 224, 71, 0.72)';
-  ctx.lineWidth = 7;
-  for (let i = 0; i < ld.rungs.length; i++) {
-    const r = ld.rungs[i];
-    ctx.beginPath();
-    ctx.moveTo(xOf(r.col), r.y);
-    ctx.lineTo(xOf(r.col + 1), r.y);
-    ctx.stroke();
-  }
-
-  // 3) 상단 출발 핀 표시
-  for (let c = 0; c < ld.numCols; c++) {
-    const x = xOf(c);
-    ctx.beginPath();
-    ctx.arc(x, ld.topY - 26, 22, 0, Math.PI * 2);
-    ctx.fillStyle = (trailProgress >= 0 && c === ld.startCol) ? '#e11d48' : 'rgba(255, 213, 79, 0.25)';
-    ctx.fill();
-    ctx.strokeStyle = '#ffd54f';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = 'bold 24px sans-serif';
-    ctx.fillStyle = '#fff';
-    ctx.fillText(trailProgress >= 0 && c === ld.startCol ? '🎅' : '⭐', x, ld.topY - 25);
-  }
-
-  // 4) 하단 선물 / 꽝 박스 (확대 시 엄청 크고 선명!)
-  const boxW = 86;
-  const boxH = 132;
-  for (let c = 0; c < ld.numCols; c++) {
-    const s = state.slots[c];
-    const bx = xOf(c) - boxW / 2;
-    const by = ld.bottomY + 14;
-    const isHit = arrivedFlash && c === ld.targetCol;
-
-    drawRoundedRect(ctx, bx, by, boxW, boxH, 16);
-    if (s.won) {
-      ctx.fillStyle = '#334155';
-    } else if (s.type === 'kkwang') {
-      ctx.fillStyle = '#5b21b6';
-    } else {
-      ctx.fillStyle = s.color;
-    }
-    ctx.fill();
-
-    ctx.lineWidth = isHit ? 8 : 3.5;
-    ctx.strokeStyle = isHit ? '#ffffff' : (s.won ? '#64748b' : '#ffd54f');
-    if (isHit) {
-      ctx.shadowColor = '#ffd54f';
-      ctx.shadowBlur = 28;
-    }
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-
-    if (s.won) {
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '900 24px -apple-system, sans-serif';
-      ctx.fillText(String(s.number), xOf(c), by + 44);
-      ctx.font = '800 22px -apple-system, sans-serif';
-      ctx.fillText('완료', xOf(c), by + 90);
-    } else if (s.type === 'kkwang') {
-      ctx.font = '44px sans-serif';
-      ctx.fillText('🤣', xOf(c), by + 44);
-      ctx.fillStyle = '#fde047';
-      ctx.font = '900 32px -apple-system, sans-serif';
-      ctx.fillText('꽝', xOf(c), by + 98);
-    } else {
-      ctx.font = '44px sans-serif';
-      ctx.fillText(s.icon, xOf(c), by + 44);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 34px -apple-system, sans-serif';
-      ctx.fillText(String(s.number), xOf(c), by + 98);
-    }
-  }
-
-  // 5) 산타가 지나간 빛나는 황금/레드 경로 & 움직이는 산타 캐릭터!
-  if (trailProgress >= 0) {
-    const curPos = sampleLadderPoint(ld, trailProgress);
-
-    // 발광 글로우 트레일
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.shadowColor = '#ffd54f';
-    ctx.shadowBlur = 22;
-    ctx.strokeStyle = '#ff2a5f';
-    ctx.lineWidth = 16;
-    ctx.beginPath();
-    ctx.moveTo(ld.points[0].x, ld.points[0].y);
-    for (let i = 1; i < curPos.segIdx; i++) {
-      ctx.lineTo(ld.points[i].x, ld.points[i].y);
-    }
-    ctx.lineTo(curPos.x, curPos.y);
-    ctx.stroke();
-
-    // 안쪽 밝은 황금 중심선
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = '#fff59d';
-    ctx.lineWidth = 7;
-    ctx.stroke();
-    ctx.restore();
-
-    // 빛나는 산타 원형 마커
-    ctx.save();
-    ctx.shadowColor = '#ffd54f';
-    ctx.shadowBlur = 25;
-    ctx.beginPath();
-    ctx.arc(curPos.x, curPos.y, 32, 0, Math.PI * 2);
-    ctx.fillStyle = '#e11d48';
-    ctx.fill();
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = '#ffffff';
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '38px sans-serif';
-    ctx.fillText('🎅', curPos.x, curPos.y + 2);
-    ctx.restore();
-  }
-
-  ctx.restore();
-}
-
-function prepareLadderScreen() {
-  resizeLadderCanvas();
-  const candidates = getTargetCandidates();
-  const previewTarget = candidates.length
-    ? candidates[Math.floor(Math.random() * candidates.length)]
-    : 0;
-  ladderData = generateLadderData(previewTarget);
-  const overviewCam = getOverviewCamera(ladderData);
-  renderLadderScene(ladderData, overviewCam, -1, false);
-}
-
-function startLadderGame() {
-  if (isBusy) return;
-  const candidates = getTargetCandidates();
-  if (!candidates.length || getRemainingGifts().length === 0) return;
-
-  isBusy = true;
-  document.getElementById('ladderBackBtn').disabled = true;
-  const msgEl = document.getElementById('ladderMsg');
-  const badgeEl = document.getElementById('ladderZoomBadge');
-
-  // 공정하게 최종 당첨 칸 선택 (1번째 사람은 꽝 제외!)
-  const targetIdx = candidates[Math.floor(Math.random() * candidates.length)];
-  ladderData = generateLadderData(targetIdx);
-  const ld = ladderData;
-
-  const overviewCam = getOverviewCamera(ld);
-  // 3~4줄(약 3.6줄 폭)이 모바일 화면을 꽉 채우도록 줌 배율 계산!
-  const zoomCols = Math.min(ld.numCols, 3.6);
-  const zoomScale = ladderViewW / (zoomCols * ld.colW);
-
-  const zoomIntroMs = 950;   // 전체 뷰 -> 3.6줄 확대 전환 시간
-  const climbMs = 14050;     // 총 약 15초! (후반 4~5초 초저속 스릴!)
-  const startTime = performance.now();
-
-  let lastSegIdx = 1;
-  let camX = overviewCam.x;
-  let camY = overviewCam.y;
-
-  // 🎵 신나는 크리스마스 징글벨 음악 시작!
-  SoundFX.startLadderMusic();
-  msgEl.textContent = '🎵 징글벨과 함께 출발!! 3~4줄 밀착 확대 중!';
-  badgeEl.classList.add('show');
-
-  function getClampedCamera(targetX, targetY, scale) {
-    const halfW = (ladderViewW / 2) / scale;
-    const halfH = (ladderViewH / 2) / scale;
-    let cx = targetX;
-    let cy = targetY;
-
-    if (halfW * 2 < ld.worldW) {
-      cx = Math.max(halfW, Math.min(ld.worldW - halfW, cx));
-    } else {
-      cx = ld.worldW / 2;
-    }
-    if (halfH * 2 < ld.worldH) {
-      cy = Math.max(halfH, Math.min(ld.worldH - halfH, cy));
-    } else {
-      cy = ld.worldH / 2;
-    }
-    return { x: cx, y: cy, scale };
-  }
-
-  function animate(now) {
-    const elapsed = now - startTime;
-
-    if (elapsed < zoomIntroMs) {
-      // 1단계: 전체 사다리에서 출발점 3~4줄로 부드럽게 줌인!
-      const zt = elapsed / zoomIntroMs;
-      const easedZ = zt < 0.5 ? 2 * zt * zt : 1 - Math.pow(-2 * zt + 2, 2) / 2;
-      const curScale = overviewCam.scale + (zoomScale - overviewCam.scale) * easedZ;
-      const startPt = ld.points[0];
-      const targetCam = getClampedCamera(startPt.x, startPt.y + 120, curScale);
-
-      camX = overviewCam.x + (targetCam.x - overviewCam.x) * easedZ;
-      camY = overviewCam.y + (targetCam.y - overviewCam.y) * easedZ;
-
-      renderLadderScene(ld, { x: camX, y: camY, scale: curScale }, 0, false);
-      requestAnimationFrame(animate);
-      return;
-    }
-
-    // 2단계: 3~4줄 확대 상태로 내려가기 (막판에 아주 천천히!)
-    const climbElapsed = elapsed - zoomIntroMs;
-    const t = Math.min(1, climbElapsed / climbMs);
-
-    // 1.85제곱 감속 곡선: 초반엔 신나게 내려가다가 마지막 4~5초간 숨 막히게 천천히!
-    const progress = 1 - Math.pow(1 - t, 1.85);
-    const curPos = sampleLadderPoint(ld, progress);
-
-    // 가로줄 꺾일 때마다 "띠링!" 소리
-    if (curPos.segIdx !== lastSegIdx) {
-      lastSegIdx = curPos.segIdx;
-      if (curPos.isHoriz) {
-        SoundFX.playLadderTurn(t);
-      }
-    }
-
-    // 후반부 긴장감 멘트 & 징글벨 템포 서서히 감속!
-    if (t < 0.58) {
-      SoundFX.setLadderMusicTempo(162);
-      msgEl.textContent = '🪜 좌우로 휙휙! 산타가 어디로 갈까요?!';
-    } else if (t < 0.80) {
-      SoundFX.setLadderMusicTempo(215);
-      msgEl.textContent = '💓 바닥이 보입니다!! 점점 느려져요...!!';
-    } else {
-      SoundFX.setLadderMusicTempo(295);
-      msgEl.textContent = '😱 마지막 갈림길!! 제발 선물로 가라~!!';
-    }
-
-    // 산타를 부드럽게 따라가는 3~4줄 밀착 카메라 (아래쪽 선물을 살짝 미리 보여줌)
-    const desired = getClampedCamera(curPos.x, curPos.y + 85, zoomScale);
-    camX += (desired.x - camX) * 0.16;
-    camY += (desired.y - camY) * 0.16;
-
-    renderLadderScene(ld, { x: camX, y: camY, scale: zoomScale }, progress, false);
-
-    if (t < 1) {
-      requestAnimationFrame(animate);
-    } else {
-      // 도착! 음악 멈추고 당첨 칸 번쩍 하이라이트!
-      SoundFX.stopLadderMusic();
-      badgeEl.classList.remove('show');
-      const finalCam = getClampedCamera(curPos.x, curPos.y + 60, zoomScale);
-      renderLadderScene(ld, finalCam, 1, true);
-      SoundFX.playCardStop(1);
-
-      setTimeout(() => {
-        finishTurn(targetIdx);
-      }, 900);
-    }
-  }
-
-  requestAnimationFrame(animate);
-}
+if (typeof window.prepareLadderScreen !== 'function') window.prepareLadderScreen = function () {};
+if (typeof window.startLadderGame !== 'function') window.startLadderGame = function () {};
 
 /* ==========================================================================
    9. 결과 처리 & 축하 팝업 & 폭죽(컨페티) & 통합 음성 실행
@@ -3409,8 +2945,15 @@ window.addEventListener('resize', () => {
   if (document.getElementById('screen-roulette').classList.contains('active')) {
     resizeWheelCanvas();
     drawWheel(wheelRotation);
-  } else if (document.getElementById('screen-ladder').classList.contains('active') && !isBusy) {
-    prepareLadderScreen();
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    SoundFX.stopLadderMusic();
+    if (window.VoiceStudio && typeof VoiceStudio.onBackground === 'function') {
+      VoiceStudio.onBackground();
+    }
   }
 });
 
@@ -3433,6 +2976,6 @@ window.addEventListener('resize', () => {
 })();
 </script>
 <script>window.SoundFX = SoundFX;</script>
-<script src="ladder.js?v=3"></script>
+<script src="ladder.js?v=4"></script>
 </body>
 </html>
