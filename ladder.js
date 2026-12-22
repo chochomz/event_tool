@@ -724,7 +724,12 @@ window.LadderSledFX = LadderSledFX;
     let camX = overviewCam.x;
     let camY = overviewCam.y;
 
-    LadderSledFX.startMusic();
+    const hasCustomLadderBgm = !!(window.VoiceStudio && typeof VoiceStudio.hasGameBGM === 'function' && VoiceStudio.hasGameBGM('ladder'));
+    if (hasCustomLadderBgm) {
+      VoiceStudio.startGameBGM('ladder', 15100);
+    } else {
+      LadderSledFX.startMusic();
+    }
     badgeEl.classList.add('show');
 
     function getSmartClampedCam(tx, ty, scale) {
@@ -794,6 +799,7 @@ window.LadderSledFX = LadderSledFX;
       } else {
         ladderAnimId = null;
         LadderSledFX.stopMusic();
+        if (window.VoiceStudio && typeof VoiceStudio.stopGameBGM === 'function') VoiceStudio.stopGameBGM(true);
         badgeEl.classList.remove('show');
         const finalCam = getSmartClampedCam(curPos.x, curPos.y - 10, zoomScale);
         renderScene(ld, finalCam, 1, true, true, now);
@@ -816,6 +822,7 @@ window.LadderSledFX = LadderSledFX;
     sfx.stopLadderMusic = () => {
       if (typeof prevStop === 'function') prevStop();
       LadderSledFX.stopMusic();
+      if (window.VoiceStudio && typeof VoiceStudio.stopGameBGM === 'function') VoiceStudio.stopGameBGM(false);
       if (ladderAnimId) { cancelAnimationFrame(ladderAnimId); ladderAnimId = null; }
     };
   }
@@ -834,10 +841,11 @@ window.LadderSledFX = LadderSledFX;
       { id: 3, name: 'SoundFX 오디오 버스 연동', ok: !!(sfx && typeof sfx.getContextAndBus === 'function') },
       { id: 4, name: '공통 선물번호/1번째 꽝제외 연동', ok: (typeof getTargetCandidates === 'function' && typeof finishTurn === 'function') },
       { id: 5, name: '미니맵+스마트카메라 연결', ok: (window.startLadderGame === startLadderV2) },
-      { id: 6, name: 'v4 레이아웃 확대 & 하단메시지 제거 호환', ok: (!document.getElementById('ladderMsg') && window.startLadderGame === startLadderV2) }
+      { id: 6, name: 'v4 레이아웃 확대 & 하단메시지 제거 호환', ok: (!document.getElementById('ladderMsg') && window.startLadderGame === startLadderV2) },
+      { id: 7, name: '게임별 15초 BGM 무지연 엔진 연동', ok: !!(window.VoiceStudio && typeof VoiceStudio.startGameBGM === 'function' && typeof VoiceStudio.hasGameBGM === 'function') }
     ];
     const allOk = results.every(r => r.ok);
-    console.log(allOk ? '✅ [사다리 패치 자가검증 6/6 PASS]' : '⚠️ [자가검증 오류 발견]', results);
+    console.log(allOk ? '✅ [사다리 패치 자가검증 7/7 PASS]' : '⚠️ [자가검증 오류 발견]', results);
     return { allOk, results };
   };
 

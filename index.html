@@ -848,6 +848,27 @@
   #screen-ladder .swipe-area { padding: 2px 2px 0 2px !important; }
   #screen-ladder .swipe-track { height: 52px !important; }
   #screen-ladder .swipe-knob { width: 42px !important; height: 42px !important; top: 3px !important; left: 4px !important; font-size: 21px !important; }
+  .setup-quick-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 11px; }
+  .quick-action-btn { min-height: 52px; padding: 8px 10px; border-radius: 14px; border: 1.5px solid rgba(255, 213, 79, 0.65); display: flex; align-items: center; justify-content: center; gap: 8px; color: #fff; font-size: 13.5px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 14px rgba(0, 0, 0, 0.38); }
+  .quick-action-btn:active { transform: scale(0.96); }
+  .quick-action-btn.home-add-btn { background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(37, 99, 235, 0.52)); border-color: rgba(110, 231, 183, 0.8); }
+  .quick-action-btn.settings-btn { background: linear-gradient(135deg, rgba(124, 58, 237, 0.55), rgba(219, 39, 119, 0.52)); border-color: rgba(255, 213, 79, 0.78); }
+  .quick-home-icon { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.55); background: rgba(0, 0, 0, 0.25); }
+  .quick-gear-icon { font-size: 23px; line-height: 1; flex-shrink: 0; }
+  .vs-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; background: rgba(0, 0, 0, 0.34); padding: 4px; border-radius: 13px; border: 1px solid rgba(255, 255, 255, 0.16); }
+  .vs-tab-btn { padding: 9px 6px; border-radius: 10px; border: none; background: transparent; color: #cbd5e1; font-size: 13px; font-weight: 900; cursor: pointer; }
+  .vs-tab-btn.active { background: linear-gradient(180deg, #ffd54f, #f59e0b); color: #3a0b1b; box-shadow: 0 3px 10px rgba(245, 158, 11, 0.42); }
+  .vs-tab-panel { display: none; }
+  .vs-tab-panel.active { display: block; }
+  .bgm-row-btns { display: flex; gap: 6px; margin-top: 7px; }
+  .bgm-row-btns .vs-btn.file { flex: 1.25; }
+  .bgm-row-btns .vs-btn.play { flex: 0.95; }
+  .bgm-row-btns .vs-btn.del { padding: 8px 11px; }
+  .bgm-note { font-size: 11.5px; color: #fde68a; text-align: center; margin: 2px 0 10px; font-weight: 700; }
+  .home-add-preview { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; }
+  .home-add-preview img { width: 46px; height: 46px; border-radius: 11px; border: 2px solid #ffd54f; object-fit: cover; }
+  .home-add-step { display: flex; align-items: center; gap: 10px; background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 13px; padding: 10px; margin-bottom: 8px; text-align: left; font-size: 13.5px; font-weight: 700; color: #fff; line-height: 1.38; }
+  .home-add-num { width: 25px; height: 25px; border-radius: 50%; background: #ffd54f; color: #3a0b1b; font-size: 13.5px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 </style>
 </head>
 <body>
@@ -858,13 +879,25 @@
 <!-- 숨겨진 파일 업로더 -->
 <input type="file" id="winFileInput" accept="audio/*" style="display:none" onchange="VoiceStudio.handleFileUpload('win', this)">
 <input type="file" id="kkwangFileInput" accept="audio/*" style="display:none" onchange="VoiceStudio.handleFileUpload('kkwang', this)">
+<input type="file" id="bgmRouletteFileInput" accept="audio/*" style="display:none" onchange="VoiceStudio.handleBgmUpload && VoiceStudio.handleBgmUpload('roulette', this)">
+<input type="file" id="bgmCardsFileInput" accept="audio/*" style="display:none" onchange="VoiceStudio.handleBgmUpload && VoiceStudio.handleBgmUpload('cards', this)">
+<input type="file" id="bgmLadderFileInput" accept="audio/*" style="display:none" onchange="VoiceStudio.handleBgmUpload && VoiceStudio.handleBgmUpload('ladder', this)">
 
 <!-- ==================== 1. 선물 개수 설정 화면 ==================== -->
 <section id="screen-setup" class="screen active">
   <div class="setup-card">
     <div class="setup-icon">🎄🎁🎅</div>
     <h1 class="event-title">26년도 성탄절<br>가족 나눔 이벤트</h1>
-    <p class="setup-desc">진행자님, 준비된 선물 개수를 설정해 주세요!<br>설정한 번호만큼 3가지 게임이 자동 연동됩니다.</p>
+    <div class="setup-quick-bar">
+      <button id="setupHomeAddBtn" class="quick-action-btn home-add-btn" onclick="HomeAddGuide.open()">
+        <img id="setupHomeAddImg" class="quick-home-icon" src="events_home.png" alt="홈화면 추가" onerror="HomeAddGuide.onIconError(this)">
+        <span id="setupHomeAddLabel">홈화면 추가</span>
+      </button>
+      <button class="quick-action-btn settings-btn" onclick="VoiceStudio.open()">
+        <span class="quick-gear-icon">⚙️</span>
+        <span>음원·음성 설정</span>
+      </button>
+    </div>
 
     <div class="stepper-box">
       <div class="stepper-label">
@@ -891,7 +924,6 @@
     </div>
 
     <button class="primary-btn" onclick="startNewEvent()">🎄 새 이벤트 시작하기</button>
-    <button class="secondary-btn voice-open-btn" onclick="VoiceStudio.open()">🎤 음성 설정 (자동방송 / 녹음 / 파일)</button>
     <button id="resumeBtn" class="secondary-btn" style="display:none;" onclick="resumeEvent()">▶ 진행 중인 게임 이어하기</button>
   </div>
 </section>
@@ -1094,57 +1126,117 @@
   </div>
 </div>
 
-<!-- ==================== 🎤 음성 스튜디오 모달 ==================== -->
+<!-- ==================== ⚙️ 통합 음원 · 음성 설정 모달 (2-Tab) ==================== -->
 <div class="modal-backdrop" id="voiceModal">
   <div class="result-card voice-style">
     <div class="vs-header">
-      <h3>🎤 성탄절 음성 스튜디오</h3>
-      <p>자동 방송(1) · 파일 불러오기(2) · 현장 녹음(3) 모두 지원!</p>
+      <h3>⚙️ 음원 · 음성 설정</h3>
+      <p>당첨·꽝 가족 목소리와 게임별 15초 BGM을 한곳에서 관리!</p>
     </div>
 
-    <div class="vs-box">
-      <div class="vs-row">
-        <div>
-          <div class="vs-title">🤖 한국어 번호 자동 방송</div>
-          <div class="vs-status" style="color:#fde68a;">당첨 번호와 꽝 멘트를 음성으로 안내</div>
-          <div id="ttsDiagText" class="vs-status" style="color:#93c5fd;">음성 엔진 확인 중...</div>
+    <div class="vs-tabs">
+      <button id="vsTabVoiceBtn" class="vs-tab-btn active" onclick="switchSettingsTab('voice')">🎤 당첨·꽝 음성</button>
+      <button id="vsTabBgmBtn" class="vs-tab-btn" onclick="switchSettingsTab('bgm')">🎵 게임 15초 BGM</button>
+    </div>
+
+    <!-- 탭 1: 기존 당첨·꽝 음성 및 한국어 자동방송 100% 유지 -->
+    <div id="vsPanelVoice" class="vs-tab-panel active">
+      <div class="vs-box">
+        <div class="vs-row">
+          <div>
+            <div class="vs-title">🤖 한국어 번호 자동 방송</div>
+            <div class="vs-status" style="color:#fde68a;">당첨 번호와 꽝 멘트를 음성으로 안내</div>
+            <div id="ttsDiagText" class="vs-status" style="color:#93c5fd;">음성 엔진 확인 중...</div>
+          </div>
+          <button id="ttsToggleBtn" class="toggle-pill on" onclick="VoiceStudio.toggleTTS()">ON</button>
         </div>
-        <button id="ttsToggleBtn" class="toggle-pill on" onclick="VoiceStudio.toggleTTS()">ON</button>
+      </div>
+
+      <div class="vs-box">
+        <div class="vs-title">🎉 당첨 시 가족 목소리 / MP3</div>
+        <div id="winClipStatus" class="vs-status empty">현재: 설정 없음 (빵빠레 + 자동 방송 재생)</div>
+        <div class="vs-btn-grid">
+          <button id="recWinBtn" class="vs-btn rec" onclick="VoiceStudio.toggleRecord('win')">🔴 바로 녹음</button>
+          <button class="vs-btn file" onclick="document.getElementById('winFileInput').click()">📁 파일 선택</button>
+        </div>
+        <div id="winClipActions" class="vs-btn-subrow" style="display:none;">
+          <button class="vs-btn play" onclick="VoiceStudio.previewClip('win')">▶ 녹음/파일 듣기</button>
+          <button class="vs-btn del" onclick="VoiceStudio.deleteClip('win')">🗑 삭제</button>
+        </div>
+      </div>
+
+      <div class="vs-box">
+        <div class="vs-title">🤣 꽝 시 가족 목소리 / MP3</div>
+        <div id="kkwangClipStatus" class="vs-status empty">현재: 설정 없음 (효과음 + 자동 방송 재생)</div>
+        <div class="vs-btn-grid">
+          <button id="recKkwangBtn" class="vs-btn rec" onclick="VoiceStudio.toggleRecord('kkwang')">🔴 바로 녹음</button>
+          <button class="vs-btn file" onclick="document.getElementById('kkwangFileInput').click()">📁 파일 선택</button>
+        </div>
+        <div id="kkwangClipActions" class="vs-btn-subrow" style="display:none;">
+          <button class="vs-btn play" onclick="VoiceStudio.previewClip('kkwang')">▶ 녹음/파일 듣기</button>
+          <button class="vs-btn del" onclick="VoiceStudio.deleteClip('kkwang')">🗑 삭제</button>
+        </div>
+      </div>
+
+      <div class="vs-test-row">
+        <button class="vs-btn play" onclick="VoiceStudio.testFull('win')">🔊 당첨 전체 테스트</button>
+        <button class="vs-btn" style="flex:1; background:#5b21b6;" onclick="VoiceStudio.testFull('kkwang')">🤣 꽝 전체 테스트</button>
       </div>
     </div>
 
-    <div class="vs-box">
-      <div class="vs-title">🎉 당첨 시 가족 목소리 / MP3</div>
-      <div id="winClipStatus" class="vs-status empty">현재: 설정 없음 (빵빠레 + 자동 방송 재생)</div>
-      <div class="vs-btn-grid">
-        <button id="recWinBtn" class="vs-btn rec" onclick="VoiceStudio.toggleRecord('win')">🔴 바로 녹음</button>
-        <button class="vs-btn file" onclick="document.getElementById('winFileInput').click()">📁 파일 선택</button>
+    <!-- 탭 2: 게임별 15초 BGM MP3 관리 -->
+    <div id="vsPanelBgm" class="vs-tab-panel">
+      <div class="vs-box">
+        <div class="vs-title">🎡 1. 룰렛 게임 BGM (15초)</div>
+        <div id="bgmRouletteStatus" class="vs-status empty">현재: 기본 효과음 사용 중</div>
+        <div class="bgm-row-btns">
+          <button class="vs-btn file" onclick="document.getElementById('bgmRouletteFileInput').click()">📁 MP3 선택</button>
+          <button id="bgmRoulettePlay" class="vs-btn play" style="display:none;" onclick="VoiceStudio.previewBgm && VoiceStudio.previewBgm('roulette')">▶ 듣기</button>
+          <button id="bgmRouletteDel" class="vs-btn del" style="display:none;" onclick="VoiceStudio.deleteBgm && VoiceStudio.deleteBgm('roulette')">🗑</button>
+        </div>
       </div>
-      <div id="winClipActions" class="vs-btn-subrow" style="display:none;">
-        <button class="vs-btn play" onclick="VoiceStudio.previewClip('win')">▶ 녹음/파일 듣기</button>
-        <button class="vs-btn del" onclick="VoiceStudio.deleteClip('win')">🗑 삭제</button>
-      </div>
-    </div>
 
-    <div class="vs-box">
-      <div class="vs-title">🤣 꽝 시 가족 목소리 / MP3</div>
-      <div id="kkwangClipStatus" class="vs-status empty">현재: 설정 없음 (효과음 + 자동 방송 재생)</div>
-      <div class="vs-btn-grid">
-        <button id="recKkwangBtn" class="vs-btn rec" onclick="VoiceStudio.toggleRecord('kkwang')">🔴 바로 녹음</button>
-        <button class="vs-btn file" onclick="document.getElementById('kkwangFileInput').click()">📁 파일 선택</button>
+      <div class="vs-box">
+        <div class="vs-title">🎬 2. 카드 게임 BGM (15초)</div>
+        <div id="bgmCardsStatus" class="vs-status empty">현재: 기본 효과음 사용 중</div>
+        <div class="bgm-row-btns">
+          <button class="vs-btn file" onclick="document.getElementById('bgmCardsFileInput').click()">📁 MP3 선택</button>
+          <button id="bgmCardsPlay" class="vs-btn play" style="display:none;" onclick="VoiceStudio.previewBgm && VoiceStudio.previewBgm('cards')">▶ 듣기</button>
+          <button id="bgmCardsDel" class="vs-btn del" style="display:none;" onclick="VoiceStudio.deleteBgm && VoiceStudio.deleteBgm('cards')">🗑</button>
+        </div>
       </div>
-      <div id="kkwangClipActions" class="vs-btn-subrow" style="display:none;">
-        <button class="vs-btn play" onclick="VoiceStudio.previewClip('kkwang')">▶ 녹음/파일 듣기</button>
-        <button class="vs-btn del" onclick="VoiceStudio.deleteClip('kkwang')">🗑 삭제</button>
-      </div>
-    </div>
 
-    <div class="vs-test-row">
-      <button class="vs-btn play" onclick="VoiceStudio.testFull('win')">🔊 당첨 전체 테스트</button>
-      <button class="vs-btn" style="flex:1; background:#5b21b6;" onclick="VoiceStudio.testFull('kkwang')">🤣 꽝 전체 테스트</button>
+      <div class="vs-box">
+        <div class="vs-title">🪜 3. 사다리 게임 BGM (15초)</div>
+        <div id="bgmLadderStatus" class="vs-status empty">현재: 기본 징글벨 음악 사용 중</div>
+        <div class="bgm-row-btns">
+          <button class="vs-btn file" onclick="document.getElementById('bgmLadderFileInput').click()">📁 MP3 선택</button>
+          <button id="bgmLadderPlay" class="vs-btn play" style="display:none;" onclick="VoiceStudio.previewBgm && VoiceStudio.previewBgm('ladder')">▶ 듣기</button>
+          <button id="bgmLadderDel" class="vs-btn del" style="display:none;" onclick="VoiceStudio.deleteBgm && VoiceStudio.deleteBgm('ladder')">🗑</button>
+        </div>
+      </div>
+
+      <div class="bgm-note">※ 게임 출발과 동시에 15초간 자동 재생 · 종료 시 부드럽게 정지!</div>
     </div>
 
     <button class="res-next-btn" onclick="VoiceStudio.close()">설정 완료 (닫기)</button>
+  </div>
+</div>
+
+<!-- ==================== 📲 홈화면 추가 가이드 모달 ==================== -->
+<div class="modal-backdrop" id="homeAddModal">
+  <div class="result-card voice-style" style="text-align:center;">
+    <div class="home-add-preview">
+      <img id="homeAddModalImg" src="events_home.png" alt="앱 아이콘" onerror="HomeAddGuide.onIconError(this)">
+      <div style="text-align:left;">
+        <div style="font-size:18px;font-weight:900;color:#ffd54f;">홈 화면에 앱 추가</div>
+        <div style="font-size:12px;color:#a7f3d0;font-weight:700;">바탕화면 아이콘으로 전체화면 실행!</div>
+      </div>
+    </div>
+    <div class="home-add-step"><span class="home-add-num">1</span><span>아이폰 Safari 하단 <b>[공유 ⬆️]</b> 또는 안드로이드 Chrome 우측 상단 <b>[⋮ 메뉴]</b>를 눌러주세요.</span></div>
+    <div class="home-add-step"><span class="home-add-num">2</span><span>메뉴에서 <b>[홈 화면에 추가]</b> 항목을 선택해 주세요.</span></div>
+    <div class="home-add-step"><span class="home-add-num">3</span><span>오른쪽 위 <b>[추가]</b>를 누르면 바탕화면에 바로가기 아이콘이 생깁니다!</span></div>
+    <button class="res-next-btn" onclick="HomeAddGuide.close()">확인 (닫기)</button>
   </div>
 </div>
 
@@ -1160,10 +1252,14 @@
 
 <script>
 /* ==========================================================================
-   0. 크리스마스 앱 아이콘 자동 생성
+   0. 크리스마스 앱 아이콘 & 홈화면 추가 가이드 (events_home.png 연동) + 설정 탭
    ========================================================================== */
-const A2HS = (() => {
-  function generateChristmasAppIcon() {
+const HomeAddGuide = (() => {
+  let fallbackIconUrl = '';
+  let deferredPrompt = null;
+
+  function buildFallbackIcon() {
+    if (fallbackIconUrl) return fallbackIconUrl;
     try {
       const c = document.createElement('canvas');
       c.width = 180;
@@ -1187,12 +1283,81 @@ const A2HS = (() => {
       ctx.fillStyle = '#ffd54f';
       ctx.font = '900 24px -apple-system, sans-serif';
       ctx.fillText('26 성탄 이벤트', 90, 155);
-      const link = document.getElementById('appleTouchIcon');
-      if (link) link.href = c.toDataURL('image/png');
+      fallbackIconUrl = c.toDataURL('image/png');
     } catch (e) {}
+    return fallbackIconUrl;
   }
-  return { init: generateChristmasAppIcon };
+
+  function onIconError(imgEl) {
+    if (!imgEl || imgEl.dataset.fallbackDone) return;
+    imgEl.dataset.fallbackDone = '1';
+    const url = buildFallbackIcon();
+    if (url) imgEl.src = url;
+  }
+
+  function isStandalone() {
+    return window.navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  }
+
+  function init() {
+    const fallback = buildFallbackIcon();
+    const link = document.getElementById('appleTouchIcon');
+    const probe = new Image();
+    probe.onload = () => { if (link) link.href = 'events_home.png'; };
+    probe.onerror = () => { if (link && fallback) link.href = fallback; };
+    probe.src = 'events_home.png';
+
+    if (isStandalone()) {
+      const lbl = document.getElementById('setupHomeAddLabel');
+      if (lbl) lbl.textContent = '홈화면 실행중';
+    }
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+  }
+
+  async function open() {
+    SoundFX.unlock();
+    SoundFX.playTick(1.2, 0.25);
+    if (isStandalone()) {
+      alert('✅ 이미 홈 화면 앱 모드로 실행 중입니다!');
+      return;
+    }
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      return;
+    }
+    const m = document.getElementById('homeAddModal');
+    if (m) m.classList.add('open');
+  }
+
+  function close() {
+    const m = document.getElementById('homeAddModal');
+    if (m) m.classList.remove('open');
+  }
+
+  return { init, open, close, onIconError };
 })();
+const A2HS = HomeAddGuide;
+
+function switchSettingsTab(tab) {
+  SoundFX.unlock();
+  SoundFX.playTick(1.15, 0.2);
+  if (window.VoiceStudio && typeof VoiceStudio.stopAll === 'function') VoiceStudio.stopAll();
+  const isBgm = (tab === 'bgm');
+  const bV = document.getElementById('vsTabVoiceBtn');
+  const bB = document.getElementById('vsTabBgmBtn');
+  const pV = document.getElementById('vsPanelVoice');
+  const pB = document.getElementById('vsPanelBgm');
+  if (bV) bV.classList.toggle('active', !isBgm);
+  if (bB) bB.classList.toggle('active', isBgm);
+  if (pV) pV.classList.toggle('active', !isBgm);
+  if (pB) pB.classList.toggle('active', isBgm);
+}
 
 /* ==========================================================================
    1. 웅장한 파워 사운드 엔진 (빵빠레 + 박수 + 사다리 징글벨 음악 포함!)
@@ -1588,6 +1753,11 @@ const VoiceStudio = (() => {
     try {
       const db = await openDB();
       const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.onerror = () => {
+        if (tx.error && tx.error.name === 'QuotaExceededError') {
+          alert('기기 저장 공간이 부족하여 재접속 시 음원이 유지되지 않을 수 있습니다. (현재 화면에서는 정상 재생됩니다)');
+        }
+      };
       tx.objectStore(STORE_NAME).put({ blob, name, isRecording: !!isRecording }, key);
     } catch (e) {}
   }
@@ -1600,6 +1770,24 @@ const VoiceStudio = (() => {
     } catch (e) {}
   }
 
+  const BGM_MODES = ['roulette', 'cards', 'ladder'];
+  const bgmClips = {
+    roulette: { blob: null, name: '', audioBuffer: null, url: null, streamMode: false },
+    cards:    { blob: null, name: '', audioBuffer: null, url: null, streamMode: false },
+    ladder:   { blob: null, name: '', audioBuffer: null, url: null, streamMode: false }
+  };
+  const bgmEls = {
+    roulette: createStreamAudio(),
+    cards:    createStreamAudio(),
+    ladder:   createStreamAudio()
+  };
+  let activeBgmNode = null;
+  let activeBgmGain = null;
+  let activeBgmEl = null;
+  let activeBgmMode = null;
+  let bgmStopTimer = null;
+  let bgmFadeTimer = null;
+
   async function loadAllFromDB() {
     try {
       const db = await openDB();
@@ -1610,6 +1798,16 @@ const VoiceStudio = (() => {
           const item = req.result;
           if (item && item.blob) {
             setClipLocal(key, item.blob, item.name || '저장된 음성', !!item.isRecording);
+          }
+        };
+      });
+      BGM_MODES.forEach(mode => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get('bgm_' + mode);
+        req.onsuccess = () => {
+          const item = req.result;
+          if (item && item.blob) {
+            setBgmLocal(mode, item.blob, item.name || '저장된 15초 BGM');
           }
         };
       });
@@ -1685,6 +1883,7 @@ const VoiceStudio = (() => {
   function decodePending() {
     decodeClip('win');
     decodeClip('kkwang');
+    BGM_MODES.forEach(m => decodeBgm(m));
   }
 
   function stopKeepAlive() {
@@ -1739,6 +1938,7 @@ const VoiceStudio = (() => {
   }
 
   function stopAll() {
+    stopGameBGM(false);
     stopKeepAlive();
     voiceTimers.forEach(t => clearTimeout(t));
     voiceTimers = [];
@@ -2101,12 +2301,238 @@ const VoiceStudio = (() => {
     stopAll();
   }
 
+  function setBgmLocal(mode, blob, name) {
+    if (!bgmClips[mode]) return;
+    if (bgmClips[mode].url) {
+      try { URL.revokeObjectURL(bgmClips[mode].url); } catch (e) {}
+    }
+    const url = URL.createObjectURL(blob);
+    const streamMode = blob.size > STREAM_THRESHOLD;
+    bgmClips[mode] = { blob, name, audioBuffer: null, url, streamMode };
+    try {
+      bgmEls[mode].pause();
+      bgmEls[mode].loop = true;
+      bgmEls[mode].src = url;
+      bgmEls[mode].load();
+    } catch (e) {}
+    if (!streamMode) decodeBgm(mode);
+    updateBgmUI();
+  }
+
+  async function decodeBgm(mode) {
+    const item = bgmClips[mode];
+    if (!item || !item.blob || item.streamMode || item.audioBuffer) return;
+    const { ctx } = SoundFX.getContextAndBus();
+    if (!ctx) return;
+    try {
+      const arrBuf = await item.blob.arrayBuffer();
+      item.audioBuffer = await ctx.decodeAudioData(arrBuf.slice(0));
+    } catch (e) {
+      item.streamMode = true;
+    }
+  }
+
+  function preloadGameBGM(mode) {
+    const item = bgmClips[mode];
+    if (!item || !item.blob) return;
+    if (!item.streamMode && !item.audioBuffer) decodeBgm(mode);
+    const el = bgmEls[mode];
+    if (el && item.url && el.readyState < 2) {
+      try { if (el.src !== item.url) el.src = item.url; el.load(); } catch (e) {}
+    }
+  }
+
+  function hasGameBGM(mode) {
+    return !!(bgmClips[mode] && bgmClips[mode].blob);
+  }
+
+  function stopGameBGM(fade = false) {
+    if (bgmStopTimer) { clearTimeout(bgmStopTimer); bgmStopTimer = null; }
+    if (bgmFadeTimer) { clearInterval(bgmFadeTimer); bgmFadeTimer = null; }
+    const prevMode = activeBgmMode;
+    activeBgmMode = null;
+
+    const node = activeBgmNode;
+    const gain = activeBgmGain;
+    activeBgmNode = null;
+    activeBgmGain = null;
+    if (node) {
+      if (fade && gain) {
+        try {
+          const { ctx } = SoundFX.getContextAndBus();
+          if (ctx) {
+            const now = ctx.currentTime;
+            gain.gain.cancelScheduledValues(now);
+            gain.gain.setValueAtTime(Math.max(0.001, gain.gain.value), now);
+            gain.gain.linearRampToValueAtTime(0.001, now + 0.35);
+            setTimeout(() => { try { node.stop(); } catch (e) {} }, 380);
+          } else {
+            node.stop();
+          }
+        } catch (e) { try { node.stop(); } catch (e2) {} }
+      } else {
+        try { node.stop(); } catch (e) {}
+      }
+    }
+
+    const el = activeBgmEl;
+    activeBgmEl = null;
+    if (el) {
+      if (fade && !el.paused) {
+        let step = 0;
+        const startVol = el.volume || 0.82;
+        bgmFadeTimer = setInterval(() => {
+          step++;
+          const v = Math.max(0, startVol * (1 - step / 10));
+          try { el.volume = v; } catch (e) {}
+          if (step >= 10) {
+            clearInterval(bgmFadeTimer); bgmFadeTimer = null;
+            try { el.pause(); el.currentTime = 0; el.volume = 0.82; } catch (e) {}
+          }
+        }, 34);
+      } else {
+        try { el.pause(); el.currentTime = 0; el.volume = 0.82; } catch (e) {}
+      }
+    }
+    if (prevMode) updateBgmUI();
+  }
+
+  function startGameBGM(mode, durationMs = 15100) {
+    stopGameBGM(false);
+    const item = bgmClips[mode];
+    if (!item || !item.blob) return false;
+
+    const bgmVol = mode === 'ladder' ? 0.92 : 0.80;
+    const { ctx, bus } = SoundFX.getContextAndBus();
+    let started = false;
+
+    if (!item.streamMode && ctx && item.audioBuffer) {
+      try {
+        const src = ctx.createBufferSource();
+        src.buffer = item.audioBuffer;
+        src.loop = true;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(bgmVol, ctx.currentTime);
+        src.connect(g);
+        g.connect(bus);
+        activeBgmNode = src;
+        activeBgmGain = g;
+        activeBgmMode = mode;
+        src.start(0);
+        started = true;
+      } catch (e) {}
+    }
+
+    if (!started) {
+      const el = bgmEls[mode];
+      if (el && item.url) {
+        try {
+          if (el.src !== item.url) el.src = item.url;
+          el.loop = true;
+          el.muted = false;
+          el.volume = bgmVol;
+          el.currentTime = 0;
+          activeBgmEl = el;
+          activeBgmMode = mode;
+          const p = el.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+          started = true;
+        } catch (e) {}
+      }
+    }
+
+    if (started && durationMs > 0) {
+      bgmStopTimer = setTimeout(() => stopGameBGM(true), durationMs);
+    }
+    updateBgmUI();
+    return started;
+  }
+
+  function handleBgmUpload(mode, inputEl) {
+    SoundFX.unlock();
+    const file = inputEl.files && inputEl.files[0];
+    inputEl.value = '';
+    if (!file || !bgmClips[mode]) return;
+    if (file.size > MAX_FILE_BYTES) {
+      alert('게임 BGM 파일은 최대 25MB까지 지원합니다. 더 작은 MP3 파일을 선택해 주세요!');
+      return;
+    }
+    const isAudio = (file.type && file.type.startsWith('audio/')) || /\.(mp3|m4a|wav|aac|ogg|flac|mp4|webm)$/i.test(file.name || '');
+    if (!isAudio) {
+      alert('오디오 파일(MP3, M4A, WAV 등)만 선택할 수 있습니다.');
+      return;
+    }
+    const mb = (file.size / (1024 * 1024)).toFixed(1);
+    const modeTag = file.size > STREAM_THRESHOLD ? '스트리밍' : '0초즉시';
+    const label = `🎵 ${file.name} (${mb}MB · ${modeTag})`;
+    setBgmLocal(mode, file, label);
+    saveClipToDB('bgm_' + mode, file, label, false);
+  }
+
+  function previewBgm(mode) {
+    SoundFX.unlock();
+    if (activeBgmMode === mode) {
+      stopGameBGM(false);
+      return;
+    }
+    stopAll();
+    startGameBGM(mode, 15000);
+  }
+
+  function deleteBgm(mode) {
+    if (activeBgmMode === mode) stopGameBGM(false);
+    if (bgmClips[mode] && bgmClips[mode].url) {
+      try { URL.revokeObjectURL(bgmClips[mode].url); } catch (e) {}
+    }
+    try { bgmEls[mode].pause(); bgmEls[mode].removeAttribute('src'); } catch (e) {}
+    bgmClips[mode] = { blob: null, name: '', audioBuffer: null, url: null, streamMode: false };
+    deleteClipFromDB('bgm_' + mode);
+    updateBgmUI();
+  }
+
+  function updateBgmUI() {
+    const map = [
+      { mode: 'roulette', cap: 'Roulette', def: '현재: 기본 효과음 사용 중' },
+      { mode: 'cards',    cap: 'Cards',    def: '현재: 기본 효과음 사용 중' },
+      { mode: 'ladder',   cap: 'Ladder',   def: '현재: 기본 징글벨 음악 사용 중' }
+    ];
+    map.forEach(({ mode, cap, def }) => {
+      const st = document.getElementById(`bgm${cap}Status`);
+      const playBtn = document.getElementById(`bgm${cap}Play`);
+      const delBtn = document.getElementById(`bgm${cap}Del`);
+      if (!st) return;
+      const item = bgmClips[mode];
+      if (item && item.blob) {
+        st.textContent = `✅ ${item.name}`;
+        st.className = 'vs-status';
+        if (playBtn) {
+          playBtn.style.display = 'inline-block';
+          playBtn.textContent = activeBgmMode === mode ? '⏹ 정지' : '▶ 듣기';
+        }
+        if (delBtn) delBtn.style.display = 'inline-block';
+      } else {
+        st.textContent = def;
+        st.className = 'vs-status empty';
+        if (playBtn) playBtn.style.display = 'none';
+        if (delBtn) delBtn.style.display = 'none';
+      }
+    });
+  }
+
+  const _origUpdateUI = updateUI;
+  updateUI = function () {
+    _origUpdateUI();
+    updateBgmUI();
+  };
+
   loadAllFromDB();
 
   return {
     open, close, toggleTTS, toggleRecord, handleFileUpload,
     previewClip, deleteClip, testFull, decodePending,
     warmupTTS, prepareForTurn, onBackground,
+    handleBgmUpload, previewBgm, deleteBgm,
+    preloadGameBGM, hasGameBGM, startGameBGM, stopGameBGM,
     playWinSequence, playKkwangSequence, stopAll
   };
 })();
@@ -2325,6 +2751,9 @@ function openGame(mode) {
   }
 
   updateAllStatusTexts();
+  if (window.VoiceStudio && typeof VoiceStudio.preloadGameBGM === 'function') {
+    VoiceStudio.preloadGameBGM(mode);
+  }
   if (mode === 'roulette') {
     showScreen('screen-roulette');
     resetSwipeTrack('rouletteSwipe', 'rouletteKnob');
@@ -2580,6 +3009,9 @@ function spinRoulette(power = 1) {
 
   isBusy = true;
   document.getElementById('rouletteBackBtn').disabled = true;
+  if (window.VoiceStudio && typeof VoiceStudio.startGameBGM === 'function') {
+    VoiceStudio.startGameBGM('roulette', 15200);
+  }
 
   const targetIdx = candidates[Math.floor(Math.random() * candidates.length)];
   const total = state.slots.length;
@@ -2639,6 +3071,7 @@ function spinRoulette(power = 1) {
     } else {
       wheelRotation = targetRot;
       drawWheel(wheelRotation);
+      if (window.VoiceStudio && typeof VoiceStudio.stopGameBGM === 'function') VoiceStudio.stopGameBGM(true);
       setTimeout(() => {
         finishTurn(targetIdx);
       }, 550);
@@ -2701,6 +3134,9 @@ function startCardGame() {
   clearCardTimers();
   isBusy = true;
   document.getElementById('cardsBackBtn').disabled = true;
+  if (window.VoiceStudio && typeof VoiceStudio.startGameBGM === 'function') {
+    VoiceStudio.startGameBGM('cards', 15100);
+  }
 
   const cardEls = Array.from(document.querySelectorAll('#cardGrid .grid-card'));
   const winnerIdx = candidates[Math.floor(Math.random() * candidates.length)];
@@ -2776,6 +3212,7 @@ function revealFinalCard(winnerEl, winnerIdx) {
   winnerEl.classList.remove('spinning', 'finalist', 'slow-spin', 'ultra-slow-spin');
   winnerEl.classList.add('winner-reveal');
   SoundFX.playCardStop(1);
+  if (window.VoiceStudio && typeof VoiceStudio.stopGameBGM === 'function') VoiceStudio.stopGameBGM(true);
 
   cardTimers.push(setTimeout(() => {
     finishTurn(winnerIdx);
@@ -2792,6 +3229,7 @@ if (typeof window.startLadderGame !== 'function') window.startLadderGame = funct
    9. 결과 처리 & 축하 팝업 & 폭죽(컨페티) & 통합 음성 실행
    ========================================================================== */
 function finishTurn(slotIdx) {
+  if (window.VoiceStudio && typeof VoiceStudio.stopGameBGM === 'function') VoiceStudio.stopGameBGM(true);
   const slot = state.slots[slotIdx];
   const modal = document.getElementById('resultModal');
   const box = document.getElementById('resultCardBox');
@@ -2976,6 +3414,6 @@ document.addEventListener('visibilitychange', () => {
 })();
 </script>
 <script>window.SoundFX = SoundFX;</script>
-<script src="ladder.js?v=4"></script>
+<script src="ladder.js?v=5"></script>
 </body>
 </html>
