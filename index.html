@@ -1216,7 +1216,7 @@
         </div>
       </div>
 
-      <div class="bgm-note">※ 게임 출발과 동시에 15초간 자동 재생 · 종료 시 부드럽게 정지!</div>
+      <div class="bgm-note">※ 공용 audio/bgm_c1~c3.mp3 자동 적용 · 직접 선택 시 이 폰 우선!</div>
     </div>
 
     <button class="res-next-btn" onclick="VoiceStudio.close()">설정 완료 (닫기)</button>
@@ -1771,10 +1771,15 @@ const VoiceStudio = (() => {
   }
 
   const BGM_MODES = ['roulette', 'cards', 'ladder'];
+  const DEFAULT_BGM_URLS = {
+    roulette: 'audio/bgm_c1.mp3',
+    cards:    'audio/bgm_c2.mp3',
+    ladder:   'audio/bgm_c3.mp3'
+  };
   const bgmClips = {
-    roulette: { blob: null, name: '', audioBuffer: null, url: null, streamMode: false },
-    cards:    { blob: null, name: '', audioBuffer: null, url: null, streamMode: false },
-    ladder:   { blob: null, name: '', audioBuffer: null, url: null, streamMode: false }
+    roulette: { blob: null, name: '', audioBuffer: null, url: null, streamMode: false, isDefault: false },
+    cards:    { blob: null, name: '', audioBuffer: null, url: null, streamMode: false, isDefault: false },
+    ladder:   { blob: null, name: '', audioBuffer: null, url: null, streamMode: false, isDefault: false }
   };
   const bgmEls = {
     roulette: createStreamAudio(),
@@ -1807,11 +1812,16 @@ const VoiceStudio = (() => {
         req.onsuccess = () => {
           const item = req.result;
           if (item && item.blob) {
-            setBgmLocal(mode, item.blob, item.name || '저장된 15초 BGM');
+            setBgmLocal(mode, item.blob, item.name || '저장된 15초 BGM', false);
+          } else {
+            loadDefaultBgm(mode);
           }
         };
+        req.onerror = () => loadDefaultBgm(mode);
       });
-    } catch (e) {}
+    } catch (e) {
+      BGM_MODES.forEach(mode => loadDefaultBgm(mode));
+    }
   }
 
   function trimLeadingSilence(ctx, audioBuffer) {
@@ -2301,14 +2311,18 @@ const VoiceStudio = (() => {
     stopAll();
   }
 
-  function setBgmLocal(mode, blob, name) {
-    if (!bgmClips[mode]) return;
-    if (bgmClips[mode].url) {
-      try { URL.revokeObjectURL(bgmClips[mode].url); } catch (e) {}
+  function safeRevoke(url) {
+    if (url && typeof url === 'string' && url.startsWith('blob:')) {
+      try { URL.revokeObjectURL(url); } catch (e) {}
     }
+  }
+
+  function setBgmLocal(mode, blob, name, isDefault = false) {
+    if (!bgmClips[mode]) return;
+    safeRevoke(bgmClips[mode].url);
     const url = URL.createObjectURL(blob);
     const streamMode = blob.size > STREAM_THRESHOLD;
-    bgmClips[mode] = { blob, name, audioBuffer: null, url, streamMode };
+    bgmClips[mode] = { blob, name, audioBuffer: null, url, streamMode, isDefault: !!isDefault };
     try {
       bgmEls[mode].pause();
       bgmEls[mode].loop = true;
@@ -2317,6 +2331,58 @@ const VoiceStudio = (() => {
     } catch (e) {}
     if (!streamMode) decodeBgm(mode);
     updateBgmUI();
+  }
+
+  function setBgmDefaultStream(mode, url, label) {
+    if (!bgmClips[mode]) return;
+    if (bgmClips[mode].blob && !bgmClips[mode].isDefault) return;
+    safeRevoke(bgmClips[mode].url);
+    bgmClips[mode] = { blob: null, name: label, audioBuffer: null, url, streamMode: true, isDefault: true };
+    try {
+      bgmEls[mode].pause();
+      bgmEls[mode].loop = true;
+      bgmEls[mode].src = url;
+      bgmEls[mode].load();
+    } catch (e) {}
+    updateBgmUI();
+  }
+
+  async function loadDefaultBgm(mode) {
+    const url = DEFAULT_BGM_URLS[mode];
+    if (!url) return;
+    if (bgmClips[mode] && (bgmClips[mode].blob || bgmClips[mode].url) && !bgmClips[mode].isDefault) return;
+
+    if (location.protocol === 'file:') {
+      const probe = new Audio();
+      probe.preload = 'metadata';
+      probe.onloadedmetadata = () => {
+        setBgmDefaultStream(mode, url, `🌐 공용 (${url} · 스트리밍)`);
+      };
+      probe.src = url;
+      return;
+    }
+
+    try {
+      let headRes = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
+      if (headRes.status === 405) {
+        headRes = await fetch(url, { method: 'GET', cache: 'no-cache' });
+      }
+      if (!headRes.ok) return;
+      const cLen = Number(headRes.headers.get('content-length') || 0);
+      if (cLen > 0 && cLen <= STREAM_THRESHOLD) {
+        const res = headRes.bodyUsed === false && headRes.status === 200 && headRes.type !== 'opaque' && headRes.headers.get('content-length') && headRes.url
+          ? await fetch(url, { cache: 'force-cache' })
+          : await fetch(url);
+        if (!res.ok) return;
+        const blob = await res.blob();
+        if (bgmClips[mode] && bgmClips[mode].blob && !bgmClips[mode].isDefault) return;
+        const mb = (blob.size / (1024 * 1024)).toFixed(1);
+        setBgmLocal(mode, blob, `🌐 공용 (${url} · ${mb}MB · 0초즉시)`, true);
+      } else {
+        const sizeTxt = cLen > 0 ? `${(cLen / (1024 * 1024)).toFixed(1)}MB · ` : '';
+        setBgmDefaultStream(mode, url, `🌐 공용 (${url} · ${sizeTxt}스트리밍)`);
+      }
+    } catch (e) {}
   }
 
   async function decodeBgm(mode) {
@@ -2334,16 +2400,17 @@ const VoiceStudio = (() => {
 
   function preloadGameBGM(mode) {
     const item = bgmClips[mode];
-    if (!item || !item.blob) return;
-    if (!item.streamMode && !item.audioBuffer) decodeBgm(mode);
+    if (!item || (!item.blob && !item.url)) return;
+    if (!item.streamMode && item.blob && !item.audioBuffer) decodeBgm(mode);
     const el = bgmEls[mode];
     if (el && item.url && el.readyState < 2) {
-      try { if (el.src !== item.url) el.src = item.url; el.load(); } catch (e) {}
+      try { if (!el.src || !el.src.endsWith(item.url)) el.src = item.url; el.load(); } catch (e) {}
     }
   }
 
   function hasGameBGM(mode) {
-    return !!(bgmClips[mode] && bgmClips[mode].blob);
+    const item = bgmClips[mode];
+    return !!(item && (item.blob || item.url));
   }
 
   function stopGameBGM(fade = false) {
@@ -2400,7 +2467,7 @@ const VoiceStudio = (() => {
   function startGameBGM(mode, durationMs = 15100) {
     stopGameBGM(false);
     const item = bgmClips[mode];
-    if (!item || !item.blob) return false;
+    if (!item || (!item.blob && !item.url)) return false;
 
     const bgmVol = mode === 'ladder' ? 0.92 : 0.80;
     const { ctx, bus } = SoundFX.getContextAndBus();
@@ -2480,14 +2547,14 @@ const VoiceStudio = (() => {
   }
 
   function deleteBgm(mode) {
+    const wasLocal = !!(bgmClips[mode] && !bgmClips[mode].isDefault);
     if (activeBgmMode === mode) stopGameBGM(false);
-    if (bgmClips[mode] && bgmClips[mode].url) {
-      try { URL.revokeObjectURL(bgmClips[mode].url); } catch (e) {}
-    }
+    if (bgmClips[mode] && bgmClips[mode].url) safeRevoke(bgmClips[mode].url);
     try { bgmEls[mode].pause(); bgmEls[mode].removeAttribute('src'); } catch (e) {}
-    bgmClips[mode] = { blob: null, name: '', audioBuffer: null, url: null, streamMode: false };
+    bgmClips[mode] = { blob: null, name: '', audioBuffer: null, url: null, streamMode: false, isDefault: false };
     deleteClipFromDB('bgm_' + mode);
     updateBgmUI();
+    if (wasLocal) loadDefaultBgm(mode);
   }
 
   function updateBgmUI() {
@@ -2502,7 +2569,7 @@ const VoiceStudio = (() => {
       const delBtn = document.getElementById(`bgm${cap}Del`);
       if (!st) return;
       const item = bgmClips[mode];
-      if (item && item.blob) {
+      if (item && (item.blob || item.url)) {
         st.textContent = `✅ ${item.name}`;
         st.className = 'vs-status';
         if (playBtn) {
