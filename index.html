@@ -253,40 +253,27 @@
   }
   .secondary-btn:active { transform: scale(0.97); }
 
-  /* ================= 2. 게임 선택 (홈) 화면 ================= */
+  /* ================= 2. 홈 (게임 선택) 화면 ================= */
   #screen-home {
     padding: calc(6px + var(--safe-top)) 10px calc(8px + var(--safe-bot)) 10px;
   }
-  /* 당겨서 새로고침 상태 바 */
   .pull-bar {
-    height: 0;
-    opacity: 0;
-    overflow: hidden;
+    height: 0; opacity: 0; overflow: hidden;
     transition: height 0.16s ease, opacity 0.16s ease;
     flex-shrink: 0;
   }
-  .pull-bar.active {
-    height: 36px;
-    opacity: 1;
-    margin-bottom: 4px;
-  }
+  .pull-bar.active { height: 36px; opacity: 1; margin-bottom: 4px; }
   .pull-inner {
-    position: relative;
-    height: 32px;
-    border-radius: 10px;
+    position: relative; height: 32px; border-radius: 10px;
     background: rgba(15, 23, 42, 0.86);
     border: 1.5px solid rgba(56, 189, 248, 0.75);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
     padding: 0 10px;
   }
   .pull-bar.soft .pull-inner { border-color: #10b981; }
   .pull-bar.hard .pull-inner { border-color: #f43f5e; }
   .pull-fill {
-    position: absolute;
-    left: 0; top: 0; bottom: 0; width: 0%;
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
     background: linear-gradient(90deg, rgba(56,189,248,0.45), rgba(16,185,129,0.55));
     transition: width 0.08s linear;
   }
@@ -298,7 +285,6 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
-  /* 상단 타이틀 바로 아래 배치된 [번호 / 음성 / 설정] */
   .home-top-actions {
     flex-shrink: 0;
     display: grid;
@@ -307,57 +293,37 @@
     margin: 5px 0 6px;
   }
   .top-mini-btn {
-    padding: 8px 4px;
-    border-radius: 12px;
+    padding: 8px 4px; border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.28);
-    background: rgba(0, 0, 0, 0.42);
-    color: #fff;
-    font-size: clamp(11.5px, 3.2vw, 13px);
-    font-weight: 800;
-    cursor: pointer;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    background: rgba(0, 0, 0, 0.42); color: #fff;
+    font-size: clamp(11.5px, 3.2vw, 13px); font-weight: 800; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .top-mini-btn.voice-pill {
     border-color: rgba(255, 213, 79, 0.6);
-    background: rgba(124, 58, 237, 0.38);
-    color: #fef08a;
+    background: rgba(124, 58, 237, 0.38); color: #fef08a;
   }
   .top-mini-btn:active { transform: scale(0.96); }
 
-  /* 스크롤바 없는 터치 스크롤 영역 (게임 무제한 확장!) */
   .home-center {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    padding: 2px 0 8px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    touch-action: pan-y;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column; gap: 9px;
+    padding: 2px 0 10px;
+    overflow-y: auto; overflow-x: hidden;
+    touch-action: pan-y; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; -ms-overflow-style: none;
   }
   .home-center::-webkit-scrollbar { display: none; }
 
   .game-choice-btn {
     flex-shrink: 0;
-    min-height: clamp(92px, 17dvh, 128px);
-    width: 100%;
-    border-radius: 20px;
+    min-height: clamp(88px, 16dvh, 122px);
+    width: 100%; border-radius: 20px;
     border: 2px solid rgba(255, 213, 79, 0.8);
     padding: 10px 12px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    text-align: left;
-    color: #fff;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
+    display: flex; align-items: center; gap: 12px;
+    text-align: left; color: #fff; cursor: pointer;
+    position: relative; overflow: hidden;
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.46);
     transition: transform 0.14s ease;
   }
@@ -366,14 +332,12 @@
   .game-choice-btn.card-choice     { background: linear-gradient(135deg, #047857 0%, #065f46 55%, #022c22 100%); }
   .game-choice-btn.ladder-choice   { background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 55%, #172554 100%); }
   .game-choice-btn.dice-choice     { background: linear-gradient(135deg, #9333ea 0%, #6b21a8 55%, #3b0764 100%); }
+  .game-choice-btn.claw-choice     { background: linear-gradient(135deg, #0f766e 0%, #115e59 55%, #042f2e 100%); }
+  .game-choice-btn.race-choice     { background: linear-gradient(135deg, #c2410c 0%, #9a3412 55%, #431407 100%); }
 
   .choice-graphic {
-    width: clamp(64px, 18vw, 88px);
-    height: clamp(64px, 18vw, 88px);
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    width: clamp(62px, 17vw, 84px); height: clamp(62px, 17vw, 84px);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
   }
   .choice-graphic svg { width: 100%; height: 100%; overflow: visible; }
@@ -382,24 +346,15 @@
 
   .choice-text { flex: 1; min-width: 0; }
   .choice-text h2 {
-    font-size: clamp(18px, 5vw, 24px);
-    font-weight: 900;
-    color: #ffd54f;
-    margin-bottom: 4px;
-    line-height: 1.15;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: clamp(18px, 5vw, 23px); font-weight: 900; color: #ffd54f;
+    margin-bottom: 4px; line-height: 1.15;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     text-shadow: 0 2px 6px rgba(0,0,0,0.45);
   }
   .choice-text p {
-    font-size: clamp(11.5px, 3.3vw, 13.5px);
-    line-height: 1.25;
-    color: rgba(255, 255, 255, 0.94);
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: clamp(11.5px, 3.3vw, 13.5px); line-height: 1.25;
+    color: rgba(255, 255, 255, 0.94); font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
   /* ================= 3. 룰렛 화면 ================= */
@@ -426,11 +381,8 @@
   }
   .card-grid {
     width: 100%; height: 100%;
-    display: grid;
-    grid-template-columns: repeat(var(--cols, 4), 1fr);
-    grid-auto-rows: 1fr;
-    gap: 6px;
-    perspective: 900px;
+    display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr);
+    grid-auto-rows: 1fr; gap: 6px; perspective: 900px;
   }
   .grid-card {
     position: relative; border-radius: 8px;
@@ -450,16 +402,13 @@
     transition: opacity 0.2s ease, filter 0.2s ease;
   }
   .grid-card .c-gift {
-    font-size: clamp(22px, 6vw, 34px);
-    line-height: 1;
+    font-size: clamp(22px, 6vw, 34px); line-height: 1;
     display: inline-flex; align-items: center; justify-content: center;
     filter: drop-shadow(0 2px 5px rgba(0,0,0,0.65));
   }
   .grid-card .c-num {
-    font-size: clamp(20px, 6vw, 34px);
-    font-weight: 900; color: #fff; line-height: 1;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.85);
-    white-space: nowrap;
+    font-size: clamp(20px, 6vw, 34px); font-weight: 900; color: #fff; line-height: 1;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.85); white-space: nowrap;
   }
   .grid-card.alt .c-num { color: #fef3c7; }
   .grid-card.kkwang-card .c-num {
@@ -468,8 +417,7 @@
   }
   .grid-card.won-card { opacity: 0.3; filter: grayscale(0.9); }
   .grid-card.won-card::after {
-    content: "완료";
-    position: absolute; inset: 4px; border-radius: 6px;
+    content: "완료"; position: absolute; inset: 4px; border-radius: 6px;
     display: flex; align-items: center; justify-content: center;
     background: rgba(15, 23, 42, 0.65); color: #cbd5e1;
     font-size: 13px; font-weight: 900;
@@ -532,29 +480,33 @@
   .ladder-zoom-badge.show { display: inline-block; animation: pulseBadge 1s ease-in-out infinite alternate; }
   @keyframes pulseBadge { from { transform: scale(0.96); } to { transform: scale(1.06); } }
 
-  /* ================= 6. 주사위 화면 (신규 게임 4) ================= */
-  .dice-stage {
+  /* ================= 6. 주사위 · 인형뽑기 · 경주 공용 캔버스 무대 ================= */
+  .dice-stage, .claw-stage, .race-stage {
     flex: 1; min-height: 0; position: relative;
-    border-radius: 18px; border: 2px solid rgba(255, 213, 79, 0.7);
-    background: radial-gradient(circle at 50% 45%, rgba(88, 28, 135, 0.52), rgba(12, 10, 28, 0.88));
+    border-radius: 18px; border: 2px solid rgba(255, 213, 79, 0.72);
     box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.68), 0 8px 22px rgba(0, 0, 0, 0.45);
     overflow: hidden; margin: 3px 0 4px;
   }
-  #diceCanvas { display: block; width: 100%; height: 100%; }
+  .dice-stage { background: radial-gradient(circle at 50% 45%, rgba(88, 28, 135, 0.52), rgba(12, 10, 28, 0.88)); }
+  .claw-stage { background: #0f172a; }
+  .race-stage { background: #0f172a; }
+  #diceCanvas, #clawCanvas, #raceCanvas { display: block; width: 100%; height: 100%; }
+
   .dice-sum-badge {
-    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-    max-width: calc(100% - 20px);
-    background: rgba(15, 23, 42, 0.84);
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    max-width: calc(100% - 16px);
+    background: rgba(15, 23, 42, 0.88);
     border: 1.5px solid rgba(255, 213, 79, 0.85);
-    color: #fef08a; font-size: clamp(12px, 3.6vw, 14.5px); font-weight: 900;
-    padding: 5px 14px; border-radius: 999px;
+    color: #fef08a; font-size: clamp(11.5px, 3.4vw, 14px); font-weight: 900;
+    padding: 4px 12px; border-radius: 999px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+    pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,0.55); z-index: 5;
   }
   .dice-sum-badge.done {
     background: linear-gradient(90deg, #be123c, #b45309);
     color: #fff; border-color: #fff8dc;
   }
+  .claw-stage .dice-sum-badge { top: 24px; }
 
   /* ================= 하단 슬라이드 바 ================= */
   .swipe-area { flex-shrink: 0; padding: 3px 2px 0 2px; }
@@ -639,10 +591,7 @@
   .res-next-btn:active { transform: scale(0.96); }
 
   /* ================= 음원·음성 모달 ================= */
-  .vs-header {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; margin-bottom: 10px;
-  }
+  .vs-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
   .vs-header h3 { font-size: 17.5px; font-weight: 900; color: #ffd54f; white-space: nowrap; }
   .vs-recover-btn {
     padding: 6px 10px; border-radius: 999px;
@@ -806,14 +755,12 @@
     </div>
   </div>
 
-  <!-- 요구사항 5-4: 상단 타이틀 밑 [번호 / 음성 / 설정] 배치 -->
   <div class="home-top-actions">
     <button class="top-mini-btn" onclick="openOverview()">📋 번호현황</button>
     <button class="top-mini-btn voice-pill" onclick="VoiceStudio.open()">🎤 음성·BGM</button>
     <button class="top-mini-btn" onclick="openSetupFromHome()">⚙️ 선물설정</button>
   </div>
 
-  <!-- 요구사항 4 & 5-4: 스크롤바 없는 확장형 게임 목록 -->
   <div class="home-center" id="homeGameList"></div>
 </section>
 
@@ -882,7 +829,7 @@
   </div>
 </section>
 
-<!-- ==================== 6. 주사위 게임 화면 (신규 게임 4) ==================== -->
+<!-- ==================== 6. 주사위 게임 화면 ==================== -->
 <section id="screen-dice" class="screen">
   <div class="event-header">
     <h1 class="event-title">26년도 성탄절 가족 나눔</h1>
@@ -899,6 +846,48 @@
     <div class="swipe-track" id="diceSwipe">
       <div class="swipe-knob" id="diceKnob">🎲</div>
       <div class="swipe-hint">👉 밀어서 주사위 던지기! 👉</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 7. 크리스마스 인형뽑기 화면 (게임 5) ==================== -->
+<section id="screen-claw" class="screen">
+  <div class="event-header">
+    <h1 class="event-title">26년도 성탄절 가족 나눔</h1>
+    <div class="sub-bar">
+      <button class="nav-btn" id="clawBackBtn" onclick="goHome()">← 게임선택</button>
+      <span class="status-pill" id="clawStatus">🎁 남은 16/16</span>
+    </div>
+  </div>
+  <div class="claw-stage" id="clawStage">
+    <canvas id="clawCanvas"></canvas>
+    <div class="dice-sum-badge" id="clawStatusBadge">🪝 크레인 준비 완료!</div>
+  </div>
+  <div class="swipe-area">
+    <div class="swipe-track" id="clawSwipe">
+      <div class="swipe-knob" id="clawKnob">🪝</div>
+      <div class="swipe-hint">👉 밀어서 크레인 뽑기 시작! 👉</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 8. 산타 썰매 대경주 화면 (게임 6) ==================== -->
+<section id="screen-race" class="screen">
+  <div class="event-header">
+    <h1 class="event-title">26년도 성탄절 가족 나눔</h1>
+    <div class="sub-bar">
+      <button class="nav-btn" id="raceBackBtn" onclick="goHome()">← 게임선택</button>
+      <span class="status-pill" id="raceStatus">🎁 남은 16/16</span>
+    </div>
+  </div>
+  <div class="race-stage" id="raceStage">
+    <canvas id="raceCanvas"></canvas>
+    <div class="dice-sum-badge" id="raceBoardBadge">🏁 썰매 출발 대기!</div>
+  </div>
+  <div class="swipe-area">
+    <div class="swipe-track" id="raceSwipe">
+      <div class="swipe-knob" id="raceKnob">🏁</div>
+      <div class="swipe-hint">👉 밀어서 썰매 경주 출발! 👉</div>
     </div>
   </div>
 </section>
@@ -971,7 +960,7 @@
 
     <div id="vsPanelBgm" class="vs-tab-panel">
       <div id="bgmListContainer"></div>
-      <div class="bgm-note oneline">※ 공용 bgm_c1~c4 자동적용 · 직접선택 우선</div>
+      <div class="bgm-note oneline">※ 공용 bgm_c1~c6 자동적용 · 직접선택 우선</div>
     </div>
 
     <button class="res-next-btn" onclick="VoiceStudio.close()">설정 완료 (닫기)</button>
@@ -1005,7 +994,7 @@
   </div>
 </div>
 
-<!-- Patch 1 & 2 공용 모듈 로드 -->
+<!-- 공용 모듈 로드 -->
 <script src="giftbox.js?v=6"></script>
 <script src="audio_guard.js?v=6"></script>
 
@@ -1080,14 +1069,12 @@ const HomeAddGuide = (() => {
   }
 
   function close() { document.getElementById('homeAddModal').classList.remove('open'); }
-
   return { init, open, close, onIconError };
 })();
 
 function switchSettingsTab(tab) {
   SoundFX.unlock();
   SoundFX.playTick(1.15, 0.2);
-  /* TTS 데드락 방지를 위해 forceCancelTTS=false 유지 */
   if (window.VoiceStudio) VoiceStudio.stopAll(false);
   const isBgm = (tab === 'bgm');
   document.getElementById('vsTabVoiceBtn').classList.toggle('active', !isBgm);
@@ -1113,7 +1100,7 @@ const PullRefreshManager = (() => {
   let startY = 0;
   let holdStart = 0;
   let holdTimer = null;
-  let stage = 0; // 0:대기, 1:당김(<3s), 2:3초(리프레시), 3:5초(강력초기화)
+  let stage = 0;
 
   function setBar(active, pct, text, cls) {
     const bar = document.getElementById('pullRefreshBar');
@@ -1145,12 +1132,9 @@ const PullRefreshManager = (() => {
       }
       if (includeUserData) {
         try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
-        if (window.VoiceStudio && VoiceStudio.clearAllVoiceDB) {
-          await VoiceStudio.clearAllVoiceDB();
-        }
+        if (window.VoiceStudio && VoiceStudio.clearAllVoiceDB) await VoiceStudio.clearAllVoiceDB();
       }
     } catch (e) {}
-
     const base = location.href.split('?')[0].split('#')[0];
     location.replace(`${base}?_hard=${Date.now()}`);
   }
@@ -1171,8 +1155,7 @@ const PullRefreshManager = (() => {
     } else if (choice === 'all') {
       const really = await AppDialog.confirm(
         '정말 녹음한 가족 목소리, 업로드 MP3,\n진행 중인 선물 번호까지 모두 지울까요?',
-        '녹음·기록 삭제 재확인',
-        '모두 삭제', '취소', '⚠️'
+        '녹음·기록 삭제 재확인', '모두 삭제', '취소', '⚠️'
       );
       if (really) await runHardReset(true);
     }
@@ -1186,10 +1169,7 @@ const PullRefreshManager = (() => {
     function onStart(y) {
       if (!homeEl.classList.contains('active') || isBusy) return;
       if (listEl.scrollTop > 2) return;
-      tracking = true;
-      startY = y;
-      holdStart = 0;
-      stage = 0;
+      tracking = true; startY = y; holdStart = 0; stage = 0;
     }
 
     function onMove(y) {
@@ -1215,28 +1195,21 @@ const PullRefreshManager = (() => {
             }
           }, 80);
         }
-      } else if (holdStart && dy < 30) {
-        reset();
-      }
+      } else if (holdStart && dy < 30) reset();
     }
 
     function onEnd() {
       if (!tracking) return;
       const finalStage = stage;
       reset();
-      if (finalStage === 2) {
-        location.reload();
-      } else if (finalStage === 3) {
-        handleHardChoice();
-      }
+      if (finalStage === 2) location.reload();
+      else if (finalStage === 3) handleHardChoice();
     }
 
     homeEl.addEventListener('touchstart', e => { if (e.touches.length) onStart(e.touches[0].clientY); }, { passive: true });
     homeEl.addEventListener('touchmove', e => { if (e.touches.length) onMove(e.touches[0].clientY); }, { passive: true });
     homeEl.addEventListener('touchend', onEnd);
     homeEl.addEventListener('touchcancel', reset);
-
-    /* PC 테스트용 마우스 드래그 지원 */
     homeEl.addEventListener('mousedown', e => onStart(e.clientY));
     window.addEventListener('mousemove', e => { if (tracking) onMove(e.clientY); });
     window.addEventListener('mouseup', () => { if (tracking) onEnd(); });
@@ -1246,7 +1219,7 @@ const PullRefreshManager = (() => {
 })();
 
 /* ==========================================================================
-   3. 게임 확장 레지스트리 (GameRegistry: 향후 5, 6번 게임 손쉽게 플러그인!)
+   3. 게임 확장 레지스트리 (GameRegistry)
    ========================================================================== */
 const GameRegistry = (() => {
   const games = [];
@@ -1256,9 +1229,7 @@ const GameRegistry = (() => {
     if (!cfg || !cfg.id || byId[cfg.id]) return;
     games.push(cfg);
     byId[cfg.id] = cfg;
-    if (cfg.bgm && window.VoiceStudio) {
-      VoiceStudio.registerBgmMode(cfg.bgm);
-    }
+    if (cfg.bgm && window.VoiceStudio) VoiceStudio.registerBgmMode(cfg.bgm);
   }
 
   function get(id) { return byId[id] || null; }
@@ -1272,9 +1243,7 @@ const GameRegistry = (() => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `game-choice-btn ${g.themeClass || ''}`;
-      btn.innerHTML =
-        `<div class="choice-graphic">${g.iconSVG || ''}</div>` +
-        `<div class="choice-text"><h2></h2><p></p></div>`;
+      btn.innerHTML = `<div class="choice-graphic">${g.iconSVG || ''}</div><div class="choice-text"><h2></h2><p></p></div>`;
       btn.querySelector('h2').textContent = `${idx + 1}. ${g.title}`;
       btn.querySelector('p').textContent = g.desc;
       btn.addEventListener('click', () => openGame(g.id));
@@ -1283,19 +1252,11 @@ const GameRegistry = (() => {
   }
 
   function setAllBackDisabled(flag) {
-    games.forEach(g => {
-      const el = document.getElementById(g.backBtnId);
-      if (el) el.disabled = !!flag;
-    });
+    games.forEach(g => { const el = document.getElementById(g.backBtnId); if (el) el.disabled = !!flag; });
   }
-
   function updateAllStatus(shortText) {
-    games.forEach(g => {
-      const el = document.getElementById(g.statusId);
-      if (el) el.textContent = shortText;
-    });
+    games.forEach(g => { const el = document.getElementById(g.statusId); if (el) el.textContent = shortText; });
   }
-
   function stopAllGames() {
     games.forEach(g => { if (typeof g.onStop === 'function') g.onStop(); });
   }
@@ -1305,7 +1266,7 @@ const GameRegistry = (() => {
 window.GameRegistry = GameRegistry;
 
 /* ==========================================================================
-   4. 공통 상태 관리 (GiftBoxFX 16종 포장박스 + 무결성 검증 + 공정 난수)
+   4. 공통 상태 관리
    ========================================================================== */
 const STORAGE_KEY = 'xmas2026_family_event_v3';
 const SLICE_PALETTE = ['#e11d48', '#059669', '#d97706', '#2563eb', '#db2777', '#0d9488', '#dc2626', '#16a34a'];
@@ -1318,9 +1279,7 @@ let wheelRotation = 0;
 let rouletteAnimId = null;
 let rouletteFinishTimer = null;
 
-function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-}
+function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
 
 function loadState() {
   try {
@@ -1332,39 +1291,27 @@ function loadState() {
     if (!parsed || !Array.isArray(parsed.slots) ||
         !Number.isInteger(g) || g < 4 || g > 30 ||
         !Number.isInteger(k) || k < 0 || k > 6 ||
-        parsed.slots.length !== (g + k)) {
-      return false;
-    }
+        parsed.slots.length !== (g + k)) return false;
 
     const seenNums = new Set();
     const boxCount = window.GiftBoxFX ? GiftBoxFX.getStyleCount() : 16;
-    const valid = parsed.slots.every((s, idx) => {
+    const valid = parsed.slots.every(s => {
       if (!s || (s.type !== 'gift' && s.type !== 'kkwang') || typeof s.won !== 'boolean') return false;
       if (s.type === 'gift') {
         if (!Number.isInteger(s.number) || s.number < 1 || s.number > g || seenNums.has(s.number)) return false;
         seenNums.add(s.number);
-        /* v6 마이그레이션: 기존 왕관/보석 이모지 대신 16종 밀봉 선물박스 ID 보장 */
-        if (typeof s.boxStyle !== 'number' || !Number.isFinite(s.boxStyle)) {
-          s.boxStyle = (s.number - 1) % boxCount;
-        }
+        if (typeof s.boxStyle !== 'number' || !Number.isFinite(s.boxStyle)) s.boxStyle = (s.number - 1) % boxCount;
         s.icon = '🎁';
       }
       return true;
     });
     if (!valid || seenNums.size !== g) return false;
 
-    state = {
-      giftCount: g,
-      kkwangCount: k,
-      turnCount: Math.max(0, Number(parsed.turnCount) || 0),
-      slots: parsed.slots
-    };
+    state = { giftCount: g, kkwangCount: k, turnCount: Math.max(0, Number(parsed.turnCount) || 0), slots: parsed.slots };
     setupGiftCount = state.giftCount;
     setupKkwangCount = state.kkwangCount;
     return true;
-  } catch (e) {
-    return false;
-  }
+  } catch (e) { return false; }
 }
 
 function buildSlots(giftCount, kkwangCount) {
@@ -1386,13 +1333,9 @@ function buildSlots(giftCount, kkwangCount) {
   for (let i = 0; i < total; i++) {
     if (slots[i] === null) {
       slots[i] = {
-        id: 'g_' + num,
-        type: 'gift',
-        number: num,
-        icon: '🎁',
+        id: 'g_' + num, type: 'gift', number: num, icon: '🎁',
         boxStyle: styleOrder[(num - 1) % styleOrder.length],
-        won: false,
-        color: SLICE_PALETTE[(num - 1) % SLICE_PALETTE.length]
+        won: false, color: SLICE_PALETTE[(num - 1) % SLICE_PALETTE.length]
       };
       num++;
     }
@@ -1444,23 +1387,14 @@ async function startNewEvent() {
     );
     if (!ok) return;
   }
-  state = {
-    giftCount: setupGiftCount,
-    kkwangCount: setupKkwangCount,
-    turnCount: 0,
-    slots: buildSlots(setupGiftCount, setupKkwangCount)
-  };
+  state = { giftCount: setupGiftCount, kkwangCount: setupKkwangCount, turnCount: 0, slots: buildSlots(setupGiftCount, setupKkwangCount) };
   wheelRotation = 0;
   saveState();
   updateAllStatusTexts();
   showScreen('screen-home');
 }
 
-function resumeEvent() {
-  SoundFX.unlock();
-  updateAllStatusTexts();
-  showScreen('screen-home');
-}
+function resumeEvent() { SoundFX.unlock(); updateAllStatusTexts(); showScreen('screen-home'); }
 
 function openSetupFromHome() {
   document.getElementById('setupGiftVal').textContent = setupGiftCount;
@@ -1490,12 +1424,10 @@ function updateAllStatusTexts() {
 async function openGame(mode) {
   SoundFX.unlock();
   SoundFX.playTick(1.2, 0.35);
-
   if (getRemainingGifts().length === 0) {
     await AppDialog.alert('준비된 모든 선물이 다 뽑혔습니다!\n[⚙️ 선물설정]에서 새로 시작해 주세요.', '모든 선물 완료', '🎉');
     return;
   }
-
   const game = GameRegistry.get(mode);
   if (!game) return;
   updateAllStatusTexts();
@@ -1510,7 +1442,6 @@ function openOverview() {
   grid.innerHTML = '';
   const gifts = state.slots.filter(s => s.type === 'gift').sort((a, b) => a.number - b.number);
   document.getElementById('ovSub').textContent = `남은 ${getRemainingGifts().length}/${state.giftCount}개 (꽝 ${state.kkwangCount}개 유지)`;
-
   gifts.forEach(g => {
     const el = document.createElement('div');
     el.className = 'ov-item' + (g.won ? ' done' : '');
@@ -1522,7 +1453,7 @@ function openOverview() {
 }
 
 /* ==========================================================================
-   6. 하단 슬라이드 통합 조작 (전역 리스너 1개로 최적화)
+   6. 하단 슬라이드 통합 조작
    ========================================================================== */
 const swipeManager = (() => {
   let activeCtx = null;
@@ -1532,8 +1463,7 @@ const swipeManager = (() => {
     const dx = clientX - activeCtx.startX;
     const maxX = Math.max(96, activeCtx.track.clientWidth - 54);
     activeCtx.currentDx = dx;
-    const visualX = Math.max(0, Math.min(maxX, Math.abs(dx)));
-    activeCtx.knob.style.transform = `translateX(${visualX}px)`;
+    activeCtx.knob.style.transform = `translateX(${Math.max(0, Math.min(maxX, Math.abs(dx)))}px)`;
   }
 
   function onGlobalEnd() {
@@ -1563,20 +1493,15 @@ const swipeManager = (() => {
     const track = document.getElementById(trackId);
     const knob = document.getElementById(knobId);
     if (!track || !knob) return;
-
     function start(clientX) {
       if (isBusy || track.classList.contains('disabled')) return;
       SoundFX.unlock();
       activeCtx = { track, knob, onTrigger, startX: clientX, startTime: performance.now(), currentDx: 0 };
       track.classList.add('dragging');
     }
-
     track.addEventListener('touchstart', e => { if (e.touches.length) start(e.touches[0].clientX); }, { passive: true });
     track.addEventListener('touchmove', e => {
-      if (activeCtx && activeCtx.track === track && e.touches.length) {
-        onGlobalMove(e.touches[0].clientX);
-        e.preventDefault();
-      }
+      if (activeCtx && activeCtx.track === track && e.touches.length) { onGlobalMove(e.touches[0].clientX); e.preventDefault(); }
     }, { passive: false });
     track.addEventListener('touchend', onGlobalEnd);
     track.addEventListener('touchcancel', onGlobalEnd);
@@ -1595,7 +1520,7 @@ function resetSwipeTrack(trackId, knobId) {
 }
 
 /* ==========================================================================
-   7. 게임 1: 둥근 룰렛 (16종 밀봉 포장 선물박스 + 15초 연출)
+   7. 게임 1: 둥근 룰렛
    ========================================================================== */
 const wheelCanvas = document.getElementById('wheelCanvas');
 const wheelCtx = wheelCanvas.getContext('2d');
@@ -1608,10 +1533,7 @@ function stopRoulette() {
 
 function resizeWheelCanvas() {
   const stage = document.getElementById('rouletteStage');
-  const maxW = stage.clientWidth - 2;
-  const maxH = stage.clientHeight - 14;
-  wheelDisplaySize = Math.max(250, Math.floor(Math.min(maxW, maxH)));
-
+  wheelDisplaySize = Math.max(250, Math.floor(Math.min(stage.clientWidth - 2, stage.clientHeight - 14)));
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   wheelCanvas.style.width = wheelDisplaySize + 'px';
   wheelCanvas.style.height = wheelDisplaySize + 'px';
@@ -1621,16 +1543,10 @@ function resizeWheelCanvas() {
 }
 
 function drawWheel(rotation) {
-  const ctx = wheelCtx;
-  const size = wheelDisplaySize;
-  const cx = size / 2;
-  const cy = size / 2;
-  const outerR = size / 2 - 2;
-  const wheelR = outerR - 11;
-
+  const ctx = wheelCtx, size = wheelDisplaySize, cx = size / 2, cy = size / 2;
+  const outerR = size / 2 - 2, wheelR = outerR - 11;
   ctx.clearRect(0, 0, size, size);
-  const slots = state.slots;
-  const total = slots.length;
+  const slots = state.slots, total = slots.length;
   if (!total) return;
   const sliceAngle = (Math.PI * 2) / total;
 
@@ -1640,46 +1556,31 @@ function drawWheel(rotation) {
 
   for (let i = 0; i < total; i++) {
     const s = slots[i];
-    const startA = rotation + i * sliceAngle;
-    const endA = startA + sliceAngle;
-    const midA = startA + sliceAngle / 2;
-
+    const startA = rotation + i * sliceAngle, endA = startA + sliceAngle, midA = startA + sliceAngle / 2;
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, wheelR, startA, endA); ctx.closePath();
     ctx.fillStyle = s.won ? '#334155' : s.color; ctx.fill();
     ctx.strokeStyle = 'rgba(255, 238, 173, 0.78)'; ctx.lineWidth = 1.6; ctx.stroke();
 
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(midA);
-
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(midA);
     const densityScale = Math.min(1.08, 20 / total);
     const numFont = Math.max(12, Math.round(size * 0.054 * densityScale));
     const iconSize = Math.max(17, Math.round(size * 0.082 * densityScale));
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
     if (s.won) {
       ctx.fillStyle = '#94a3b8';
       ctx.font = `900 ${Math.max(10, numFont - 3)}px -apple-system, sans-serif`;
       ctx.fillText(`${s.number} 완료`, wheelR * 0.66, 0);
     } else if (s.type === 'kkwang') {
-      ctx.font = `${Math.round(iconSize * 0.85)}px sans-serif`;
-      ctx.fillText('🤣', wheelR * 0.82, 0);
-      ctx.fillStyle = '#fde047';
-      ctx.font = `900 ${numFont}px -apple-system, sans-serif`;
-      ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4;
-      ctx.fillText('꽝', wheelR * 0.56, 0);
+      ctx.font = `${Math.round(iconSize * 0.85)}px sans-serif`; ctx.fillText('🤣', wheelR * 0.82, 0);
+      ctx.fillStyle = '#fde047'; ctx.font = `900 ${numFont}px -apple-system, sans-serif`;
+      ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4; ctx.fillText('꽝', wheelR * 0.56, 0);
     } else {
-      ctx.save();
-      ctx.translate(wheelR * 0.82, 0);
-      ctx.rotate(Math.PI / 2);
+      ctx.save(); ctx.translate(wheelR * 0.82, 0); ctx.rotate(Math.PI / 2);
       GiftBoxFX.drawOnCanvas(ctx, 0, 0, iconSize, s.boxStyle);
       ctx.restore();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `900 ${numFont}px -apple-system, sans-serif`;
-      ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4;
-      ctx.fillText(String(s.number), wheelR * 0.56, 0);
+      ctx.fillStyle = '#ffffff'; ctx.font = `900 ${numFont}px -apple-system, sans-serif`;
+      ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4; ctx.fillText(String(s.number), wheelR * 0.56, 0);
     }
     ctx.restore();
   }
@@ -1688,8 +1589,7 @@ function drawWheel(rotation) {
     const a = rotation + i * sliceAngle;
     ctx.beginPath();
     ctx.arc(cx + Math.cos(a) * (wheelR + 5.5), cy + Math.sin(a) * (wheelR + 5.5), 3.2, 0, Math.PI * 2);
-    ctx.fillStyle = i % 2 === 0 ? '#fffbeb' : '#fb7185';
-    ctx.fill();
+    ctx.fillStyle = i % 2 === 0 ? '#fffbeb' : '#fb7185'; ctx.fill();
   }
 
   const hubR = Math.max(22, size * 0.102);
@@ -1698,8 +1598,7 @@ function drawWheel(rotation) {
   ctx.beginPath(); ctx.arc(cx, cy, hubR, 0, Math.PI * 2); ctx.fillStyle = hubGrad; ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = '#7f1d1d'; ctx.stroke();
   ctx.font = `${Math.round(hubR * 1.04)}px sans-serif`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('🎄', cx, cy + 1);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🎄', cx, cy + 1);
 }
 
 function spinRoulette(power = 1) {
@@ -1713,23 +1612,16 @@ function spinRoulette(power = 1) {
   VoiceStudio.startGameBGM('roulette', 15200);
 
   const targetIdx = candidates[SecureUtil.randomInt(candidates.length)];
-  const total = state.slots.length;
-  const sliceAngle = (Math.PI * 2) / total;
-  const jitterRatio = (SecureUtil.random() - 0.5) * 0.68;
-  const twoPi = Math.PI * 2;
-  const pointerAngle = 1.5 * Math.PI;
-
+  const total = state.slots.length, sliceAngle = (Math.PI * 2) / total;
+  const jitterRatio = (SecureUtil.random() - 0.5) * 0.68, twoPi = Math.PI * 2, pointerAngle = 1.5 * Math.PI;
   let desiredMod = (pointerAngle - (targetIdx + 0.5 + jitterRatio) * sliceAngle) % twoPi;
   if (desiredMod < 0) desiredMod += twoPi;
   let currentMod = wheelRotation % twoPi;
   if (currentMod < 0) currentMod += twoPi;
 
   const deltaToTarget = (desiredMod - currentMod + twoPi) % twoPi;
-  const extraSpins = Math.round(15 + power * 4);
-  const startRot = wheelRotation;
-  const targetRot = startRot + extraSpins * twoPi + deltaToTarget;
-  const duration = 14800 + SecureUtil.random() * 800;
-  const startTime = performance.now();
+  const startRot = wheelRotation, targetRot = startRot + Math.round(15 + power * 4) * twoPi + deltaToTarget;
+  const duration = 14800 + SecureUtil.random() * 800, startTime = performance.now();
   const pointerEl = document.getElementById('wheelPointer');
 
   function getSliceUnderPointer(rot) {
@@ -1754,12 +1646,9 @@ function spinRoulette(power = 1) {
       pointerEl._t = setTimeout(() => { pointerEl.style.transform = 'translateX(-50%) rotate(0deg)'; }, 75);
     }
 
-    if (t < 1) {
-      rouletteAnimId = requestAnimationFrame(animate);
-    } else {
-      rouletteAnimId = null;
-      wheelRotation = targetRot;
-      drawWheel(wheelRotation);
+    if (t < 1) rouletteAnimId = requestAnimationFrame(animate);
+    else {
+      rouletteAnimId = null; wheelRotation = targetRot; drawWheel(wheelRotation);
       VoiceStudio.stopGameBGM(true);
       rouletteFinishTimer = setTimeout(() => { rouletteFinishTimer = null; finishTurn(targetIdx); }, 550);
     }
@@ -1768,43 +1657,34 @@ function spinRoulette(power = 1) {
 }
 
 /* ==========================================================================
-   8. 게임 2: 카드 번호 게임 (16종 밀봉 포장 선물박스 + 15초 연출)
+   8. 게임 2: 카드 번호 게임
    ========================================================================== */
 let cardTimers = [];
-
-function clearCardTimers() {
-  cardTimers.forEach(id => clearTimeout(id));
-  cardTimers = [];
-}
+function clearCardTimers() { cardTimers.forEach(id => clearTimeout(id)); cardTimers = []; }
 
 function renderCardGrid() {
   clearCardTimers();
   const grid = document.getElementById('cardGrid');
   grid.innerHTML = '';
-
   const total = state.slots.length;
-  const cols = total <= 12 ? 3 : (total <= 24 ? 4 : 5);
-  grid.style.setProperty('--cols', cols);
+  grid.style.setProperty('--cols', total <= 12 ? 3 : (total <= 24 ? 4 : 5));
 
   state.slots.forEach((s, idx) => {
     const card = document.createElement('div');
     let cls = 'grid-card ' + (s.type === 'kkwang' ? 'kkwang-card' : 'gift-card' + (idx % 2 === 1 ? ' alt' : ''));
     if (s.won) cls += ' won-card';
-    card.className = cls;
-    card.dataset.index = idx;
+    card.className = cls; card.dataset.index = idx;
 
     const iconHTML = s.type === 'kkwang' ? '🤣' : GiftBoxFX.renderSVG(s.boxStyle);
-    const label = s.type === 'kkwang' ? '꽝' : String(s.number);
     card.innerHTML = `<div class="mb-frame"></div><div class="c-content"><span class="c-gift">${iconHTML}</span><span class="c-num"></span></div>`;
-    card.querySelector('.c-num').textContent = label;
+    card.querySelector('.c-num').textContent = s.type === 'kkwang' ? '꽝' : String(s.number);
     grid.appendChild(card);
   });
 }
 
 function startCardGame() {
   if (isBusy) return;
-  const eligible = getEligibleIndices();
-  const candidates = getTargetCandidates();
+  const eligible = getEligibleIndices(), candidates = getTargetCandidates();
   if (!candidates.length || getRemainingGifts().length === 0) return;
 
   clearCardTimers();
@@ -1826,10 +1706,7 @@ function startCardGame() {
   SoundFX.playTick(1.3, 0.45);
 
   const M = losers.length;
-  if (M === 0) {
-    cardTimers.push(setTimeout(() => revealFinalCard(cardEls[winnerIdx], winnerIdx), 3500));
-    return;
-  }
+  if (M === 0) { cardTimers.push(setTimeout(() => revealFinalCard(cardEls[winnerIdx], winnerIdx), 3500)); return; }
 
   let remainingCount = eligible.length;
   losers.forEach((loserIdx, step) => {
@@ -1838,7 +1715,6 @@ function startCardGame() {
       const el = cardEls[loserIdx];
       el.classList.remove('spinning', 'finalist', 'slow-spin', 'ultra-slow-spin');
       el.classList.add('eliminated');
-
       remainingCount--;
       SoundFX.playCardStop(remainingCount);
 
@@ -1874,7 +1750,7 @@ function revealFinalCard(winnerEl, winnerIdx) {
 }
 
 /* ==========================================================================
-   9. 결과 처리 (XSS 안전 DOM + 밀봉 선물박스 표시) & 눈/폭죽 이펙트
+   9. 결과 처리 & 눈/폭죽
    ========================================================================== */
 function finishTurn(slotIdx) {
   VoiceStudio.stopGameBGM(true);
@@ -1888,13 +1764,11 @@ function finishTurn(slotIdx) {
   state.turnCount = (state.turnCount || 0) + 1;
 
   if (slot.type === 'gift') {
-    slot.won = true;
-    saveState();
+    slot.won = true; saveState();
     box.className = 'result-card win-style';
     emojiEl.innerHTML = GiftBoxFX.renderSVG(slot.boxStyle, 90);
     titleEl.textContent = `${slot.number}번 당첨!`;
     msgEl.textContent = `축하합니다! 🎉\n${slot.number}번 선물을 받아가세요!`;
-
     SoundFX.playWinApplause();
     VoiceStudio.playWinSequence(slot.number);
     launchConfetti();
@@ -1904,7 +1778,6 @@ function finishTurn(slotIdx) {
     emojiEl.textContent = '🤣';
     titleEl.textContent = '꽝!';
     msgEl.textContent = '아쉽지만 다음 기회에요! 🤣\n(꽝은 다음 차례에도 살아있어요!)';
-
     SoundFX.playKkwangSound();
     VoiceStudio.playKkwangSequence();
   }
@@ -1924,12 +1797,10 @@ function closeResultAndGoHome() {
   showScreen('screen-home');
 }
 
-const snowCanvas = document.getElementById('snowCanvas');
-const snowCtx = snowCanvas.getContext('2d');
+const snowCanvas = document.getElementById('snowCanvas'), snowCtx = snowCanvas.getContext('2d');
 let flakes = [];
 function initSnow() {
-  snowCanvas.width = window.innerWidth;
-  snowCanvas.height = window.innerHeight;
+  snowCanvas.width = window.innerWidth; snowCanvas.height = window.innerHeight;
   flakes = Array.from({ length: 44 }, () => ({
     x: Math.random() * snowCanvas.width, y: Math.random() * snowCanvas.height,
     r: 1.5 + Math.random() * 3.0, vy: 0.45 + Math.random() * 1.1,
@@ -1942,20 +1813,16 @@ function drawSnow() {
   for (const f of flakes) {
     f.y += f.vy; f.x += f.vx + Math.sin(f.y * 0.015) * 0.3;
     if (f.y > snowCanvas.height + 6) { f.y = -6; f.x = Math.random() * snowCanvas.width; }
-    snowCtx.globalAlpha = f.o;
-    snowCtx.beginPath(); snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2); snowCtx.fill();
+    snowCtx.globalAlpha = f.o; snowCtx.beginPath(); snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2); snowCtx.fill();
   }
   snowCtx.globalAlpha = 1;
   requestAnimationFrame(drawSnow);
 }
 
-const confCanvas = document.getElementById('confettiCanvas');
-const confCtx = confCanvas.getContext('2d');
-let confetti = [];
-let confAnimId = null;
+const confCanvas = document.getElementById('confettiCanvas'), confCtx = confCanvas.getContext('2d');
+let confetti = [], confAnimId = null;
 function launchConfetti() {
-  confCanvas.width = window.innerWidth;
-  confCanvas.height = window.innerHeight;
+  confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight;
   const colors = ['#ffd54f', '#f43f5e', '#10b981', '#38bdf8', '#ffffff', '#fb923c'];
   confetti = Array.from({ length: 130 }, () => ({
     x: confCanvas.width / 2 + (Math.random() - 0.5) * 80, y: confCanvas.height * 0.45,
@@ -1985,7 +1852,7 @@ function stopConfetti() {
 }
 
 /* ==========================================================================
-   10. 4종 게임 등록 & 초기화 + 백그라운드 복구 안전망
+   10. 6종 게임 등록 (1~4 기존 + 5 뽑기 + 6 경주) & 초기화
    ========================================================================== */
 GameRegistry.register({
   id: 'roulette', title: '룰렛 게임', desc: '원판을 밀어 돌리는 15초 스릴!',
@@ -2021,13 +1888,35 @@ GameRegistry.register({
 });
 
 GameRegistry.register({
-  id: 'dice', title: '주사위 게임', desc: '통통 튀는 주사위 합계 추첨!',
+  id: 'dice', title: '주사위 게임', desc: '3D 입체 주사위 고공 합계 추첨!',
   themeClass: 'dice-choice', screenId: 'screen-dice',
   backBtnId: 'diceBackBtn', statusId: 'diceStatus',
   swipeId: 'diceSwipe', knobId: 'diceKnob',
-  iconSVG: `<svg viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="20" fill="#2e1065" stroke="#ffd54f" stroke-width="4"/><rect x="16" y="18" width="46" height="46" rx="10" fill="#fb7185" stroke="#fff" stroke-width="2.5"/><circle cx="30" cy="32" r="4.5" fill="#fff"/><circle cx="48" cy="32" r="4.5" fill="#fff"/><circle cx="39" cy="41" r="4.5" fill="#fde047"/><circle cx="30" cy="50" r="4.5" fill="#fff"/><circle cx="48" cy="50" r="4.5" fill="#fff"/><rect x="56" y="54" width="46" height="46" rx="10" fill="#34d399" stroke="#fff" stroke-width="2.5"/><circle cx="70" cy="68" r="4.5" fill="#fff"/><circle cx="88" cy="68" r="4.5" fill="#fff"/><circle cx="70" cy="86" r="4.5" fill="#fff"/><circle cx="88" cy="86" r="4.5" fill="#fff"/></svg>`,
+  iconSVG: `<svg viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="20" fill="#2e1065" stroke="#ffd54f" stroke-width="4"/><rect x="16" y="18" width="46" height="46" rx="12" fill="#fb7185" stroke="#fff" stroke-width="2.5"/><circle cx="30" cy="32" r="4.5" fill="#fff"/><circle cx="48" cy="32" r="4.5" fill="#fff"/><circle cx="39" cy="41" r="4.5" fill="#fde047"/><circle cx="30" cy="50" r="4.5" fill="#fff"/><circle cx="48" cy="50" r="4.5" fill="#fff"/><rect x="56" y="54" width="46" height="46" rx="12" fill="#34d399" stroke="#fff" stroke-width="2.5"/><circle cx="70" cy="68" r="4.5" fill="#fff"/><circle cx="88" cy="68" r="4.5" fill="#fff"/><circle cx="70" cy="86" r="4.5" fill="#fff"/><circle cx="88" cy="86" r="4.5" fill="#fff"/></svg>`,
   onOpen: () => requestAnimationFrame(() => { if (typeof prepareDiceScreen === 'function') prepareDiceScreen(); }),
   onStop: () => { if (typeof stopDiceGame === 'function') stopDiceGame(); }
+});
+
+GameRegistry.register({
+  id: 'claw', title: '크리스마스 뽑기', desc: '아슬아슬 흔들리는 산타 크레인!',
+  themeClass: 'claw-choice', screenId: 'screen-claw',
+  backBtnId: 'clawBackBtn', statusId: 'clawStatus',
+  swipeId: 'clawSwipe', knobId: 'clawKnob',
+  bgm: { id: 'claw', title: '🪝 5. 뽑기 BGM (15초)', defaultUrl: 'audio/bgm_c5.mp3', fallbackDesc: '기본 크레인음 사용 중' },
+  iconSVG: `<svg viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="20" fill="#042f2e" stroke="#ffd54f" stroke-width="4"/><line x1="16" y1="22" x2="104" y2="22" stroke="#94a3b8" stroke-width="5"/><line x1="60" y1="22" x2="60" y2="50" stroke="#e2e8f0" stroke-width="3.5"/><path d="M40,72 L52,52 L68,52 L80,72" fill="none" stroke="#ffd54f" stroke-width="4.5" stroke-linecap="round"/><circle cx="60" cy="50" r="7" fill="#f43f5e" stroke="#ffd54f" stroke-width="2"/><rect x="43" y="70" width="34" height="32" rx="6" fill="#e11d48" stroke="#fff" stroke-width="2"/><rect x="56" y="70" width="8" height="32" fill="#ffd54f"/><rect x="43" y="82" width="34" height="7" fill="#ffd54f"/></svg>`,
+  onOpen: () => requestAnimationFrame(() => { if (typeof prepareClawScreen === 'function') prepareClawScreen(); }),
+  onStop: () => { if (typeof stopClawGame === 'function') stopClawGame(); }
+});
+
+GameRegistry.register({
+  id: 'race', title: '산타 썰매 경주', desc: '역전 부스터 & 결승선 사진판독!',
+  themeClass: 'race-choice', screenId: 'screen-race',
+  backBtnId: 'raceBackBtn', statusId: 'raceStatus',
+  swipeId: 'raceSwipe', knobId: 'raceKnob',
+  bgm: { id: 'race', title: '🏁 6. 경주 BGM (15초)', defaultUrl: 'audio/bgm_c6.mp3', fallbackDesc: '기본 경주음 사용 중' },
+  iconSVG: `<svg viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="20" fill="#431407" stroke="#ffd54f" stroke-width="4"/><line x1="14" y1="45" x2="106" y2="45" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="6,6"/><line x1="14" y1="78" x2="106" y2="78" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="6,6"/><rect x="94" y="16" width="10" height="88" fill="#fff" opacity="0.85"/><text x="36" y="34" font-size="22">🛷</text><text x="64" y="67" font-size="24">⚡</text><text x="48" y="100" font-size="22">🎅</text><text x="90" y="30" font-size="18">🏁</text></svg>`,
+  onOpen: () => requestAnimationFrame(() => { if (typeof prepareRaceScreen === 'function') prepareRaceScreen(); }),
+  onStop: () => { if (typeof stopRaceGame === 'function') stopRaceGame(); }
 });
 
 window.addEventListener('resize', () => {
@@ -2037,7 +1926,6 @@ window.addEventListener('resize', () => {
   }
 });
 
-/* 보안/안정성: 백그라운드 전환 시 오디오 정지 + isBusy 영구 잠금 복구 */
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     SoundFX.stopLadderMusic();
@@ -2062,6 +1950,8 @@ document.addEventListener('visibilitychange', () => {
   swipeManager.bind('cardsSwipe', 'cardsKnob', () => startCardGame());
   swipeManager.bind('ladderSwipe', 'ladderKnob', () => { if (typeof startLadderGame === 'function') startLadderGame(); });
   swipeManager.bind('diceSwipe', 'diceKnob', () => { if (typeof startDiceGame === 'function') startDiceGame(); });
+  swipeManager.bind('clawSwipe', 'clawKnob', () => { if (typeof startClawGame === 'function') startClawGame(); });
+  swipeManager.bind('raceSwipe', 'raceKnob', () => { if (typeof startRaceGame === 'function') startRaceGame(); });
 
   const hasSaved = loadState();
   document.getElementById('setupGiftVal').textContent = setupGiftCount;
@@ -2071,21 +1961,24 @@ document.addEventListener('visibilitychange', () => {
 })();
 </script>
 
-<!-- Patch 3 & 4 게임 모듈 로드 -->
+<!-- 게임 전용 모듈 로드 -->
 <script src="dice.js?v=6"></script>
 <script src="ladder.js?v=6"></script>
+<script src="claw.js?v=6"></script>
+<script src="race.js?v=6"></script>
 <script>
-/* 전체 누적 패치 통합 자가검증 */
 window.RunAllSelfChecks = function () {
   const reports = {
     p1: typeof window.Patch1SelfCheck === 'function' ? window.Patch1SelfCheck() : { allOk: false },
     p2: typeof window.Patch2SelfCheck === 'function' ? window.Patch2SelfCheck() : { allOk: false },
     p3: typeof window.Patch3SelfCheck === 'function' ? window.Patch3SelfCheck() : { allOk: false },
     p4: typeof window.Patch4SelfCheck === 'function' ? window.Patch4SelfCheck() : { allOk: false },
-    p5: { allOk: !!(window.GameRegistry && GameRegistry.all().length >= 4 && document.getElementById('screen-dice') && document.getElementById('pullRefreshBar')) }
+    p5Claw: typeof window.PatchClawSelfCheck === 'function' ? window.PatchClawSelfCheck() : { allOk: false },
+    p6Race: typeof window.PatchRaceSelfCheck === 'function' ? window.PatchRaceSelfCheck() : { allOk: false },
+    main: { allOk: !!(window.GameRegistry && GameRegistry.all().length >= 6 && document.getElementById('screen-claw') && document.getElementById('screen-race')) }
   };
   const allPass = Object.values(reports).every(r => r && r.allOk);
-  console.log(allPass ? '🎉 [전체 v6 패치 통합 자가검증 ALL PASS!]' : '⚠️ [일부 패치 검증 오류]', reports);
+  console.log(allPass ? '🎉 [전체 v6.1 (6종 게임) 통합 자가검증 ALL PASS!]' : '⚠️ [일부 패치 검증 오류]', reports);
   return { allPass, reports };
 };
 window.RunAllSelfChecks();
