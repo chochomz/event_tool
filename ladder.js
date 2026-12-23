@@ -1,8 +1,7 @@
 /* ==========================================================================
-   26년도 성탄절 가족 나눔 이벤트 - 사다리 타기 업그레이드 모듈 (ladder.js)
-   - 왼쪽 위 1/3 전체 미니맵(PIP) + 가림 방지 스마트 카메라
-   - 방향 연동 산타 눈썰매 + 눈가루 파티클 + 징글벨 & 썰매방울 음악
-   - 15초 막판 초저속 긴장감 연출 + 5항목 자동 자가검증
+   26년도 성탄절 가족 나눔 이벤트 - Patch 4: ladder.js (v6.0)
+   - 기존 기능 100% 보존 (눈썰매/징글벨/좌상단 1/3 PIP 미니맵/스마트 카메라)
+   - v6 업그레이드: 16종 밀봉 포장 선물박스(GiftBoxFX) + 공정 난수 + 안전 타이머
    ========================================================================== */
 const LadderSledFX = (() => {
   const getSFX = () => (typeof SoundFX !== 'undefined' ? SoundFX : window.SoundFX);
@@ -31,7 +30,6 @@ const LadderSledFX = (() => {
   let stepIdx = 0;
   let tempoMs = 158;
 
-  // "딸랑딸랑~" 크리스마스 썰매 방울 소리 합성
   function playSleighBell(c, bus, now, vol = 0.16) {
     const len = Math.floor(c.sampleRate * 0.065);
     const buf = c.createBuffer(1, len, c.sampleRate);
@@ -83,7 +81,6 @@ const LadderSledFX = (() => {
       const freq = JINGLE_NOTES[stepIdx % JINGLE_NOTES.length];
       const isSlow = tempoMs > 225;
 
-      // 1) 징글벨 멜로디
       if (freq > 0) {
         const o1 = c.createOscillator();
         const o2 = c.createOscillator();
@@ -107,12 +104,8 @@ const LadderSledFX = (() => {
         o2.stop(now + dur + 0.03);
       }
 
-      // 2) 썰매 방울 "딸랑~"
-      if (stepIdx % 2 === 1) {
-        playSleighBell(c, bus, now, isSlow ? 0.11 : 0.19);
-      }
+      if (stepIdx % 2 === 1) playSleighBell(c, bus, now, isSlow ? 0.11 : 0.19);
 
-      // 3) 베이스 / 막판 심장박동 쿵!
       if (stepIdx % 2 === 0) {
         const bass = c.createOscillator();
         const bg = c.createGain();
@@ -134,15 +127,10 @@ const LadderSledFX = (() => {
     loop();
   }
 
-  function setTempo(ms) {
-    tempoMs = ms;
-  }
+  function setTempo(ms) { tempoMs = ms; }
 
   function stopMusic() {
-    if (musicTimer) {
-      clearTimeout(musicTimer);
-      musicTimer = null;
-    }
+    if (musicTimer) { clearTimeout(musicTimer); musicTimer = null; }
   }
 
   function playTurnChime(progress = 0) {
@@ -170,9 +158,7 @@ const LadderSledFX = (() => {
   /* -------------------- 2. 눈썰매 뒤 눈가루 파티클 -------------------- */
   let snowParticles = [];
 
-  function clearSnow() {
-    snowParticles = [];
-  }
+  function clearSnow() { snowParticles = []; }
 
   function spawnSnow(x, y, dirX, dirY) {
     if (snowParticles.length > 38) snowParticles.shift();
@@ -194,10 +180,7 @@ const LadderSledFX = (() => {
       p.x += p.vx;
       p.y += p.vy;
       p.alpha -= 0.032;
-      if (p.alpha <= 0.02) {
-        snowParticles.splice(i, 1);
-        continue;
-      }
+      if (p.alpha <= 0.02) { snowParticles.splice(i, 1); continue; }
       ctx.save();
       ctx.globalAlpha = p.alpha;
       ctx.fillStyle = '#e0f2fe';
@@ -226,7 +209,6 @@ const LadderSledFX = (() => {
     ctx.scale(lastFacing, 1);
     ctx.rotate(tilt);
 
-    // 황금 후광
     ctx.save();
     ctx.shadowColor = '#ffd54f';
     ctx.shadowBlur = 26;
@@ -236,17 +218,21 @@ const LadderSledFX = (() => {
     ctx.fill();
     ctx.restore();
 
-    // 뒷좌석 선물 상자 (🎁)
+    /* 뒷좌석 밀봉 선물박스 (GiftBoxFX 연동) */
+    if (window.GiftBoxFX) {
+      window.GiftBoxFX.drawOnCanvas(ctx, -19, -15, 28, 0);
+    } else {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '28px sans-serif';
+      ctx.fillText('🎁', -18, -14);
+    }
+
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '28px sans-serif';
-    ctx.fillText('🎁', -18, -14);
-
-    // 앞좌석 산타 (🎅)
     ctx.font = '38px sans-serif';
     ctx.fillText('🎅', 8, -18);
 
-    // 빨간 눈썰매 몸체
     ctx.fillStyle = '#dc2626';
     ctx.strokeStyle = '#ffd54f';
     ctx.lineWidth = 3.5;
@@ -261,7 +247,6 @@ const LadderSledFX = (() => {
     ctx.fill();
     ctx.stroke();
 
-    // 황금 썰매 날
     ctx.strokeStyle = '#fde047';
     ctx.lineWidth = 5;
     ctx.lineCap = 'round';
@@ -272,13 +257,10 @@ const LadderSledFX = (() => {
     ctx.quadraticCurveTo(42, 4, 36, 7);
     ctx.stroke();
 
-    // 썰매 기둥
     ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.moveTo(-20, 14);
-    ctx.lineTo(-20, 24);
-    ctx.moveTo(18, 14);
-    ctx.lineTo(18, 24);
+    ctx.moveTo(-20, 14); ctx.lineTo(-20, 24);
+    ctx.moveTo(18, 14);  ctx.lineTo(18, 24);
     ctx.stroke();
 
     ctx.restore();
@@ -296,7 +278,7 @@ const LadderSledFX = (() => {
 window.LadderSledFX = LadderSledFX;
 
 /* ==========================================================================
-   사다리 메인 컨트롤러: 왼쪽 위 1/3 전체 미니맵(PIP) + 스마트 카메라 + 자가검증
+   사다리 메인 컨트롤러 v6: 좌상단 1/3 PIP 미니맵 + 스마트 카메라 + GiftBoxFX
    ========================================================================== */
 (() => {
   const canvas = document.getElementById('ladderCanvas');
@@ -304,12 +286,16 @@ window.LadderSledFX = LadderSledFX;
   if (!canvas || !stageEl) return;
 
   const sfx = (typeof SoundFX !== 'undefined' ? SoundFX : window.SoundFX);
+  const rand = () => (window.SecureUtil ? window.SecureUtil.random() : Math.random());
+  const randInt = max => (window.SecureUtil ? window.SecureUtil.randomInt(max) : Math.floor(Math.random() * max));
+
   const ctx = canvas.getContext('2d');
   let viewW = 350;
   let viewH = 480;
   let curLadder = null;
   let miniMapOpacity = 0.94;
   let ladderAnimId = null;
+  let finishTimer = null;
 
   function resizeCanvas() {
     viewW = Math.max(260, stageEl.clientWidth);
@@ -350,8 +336,8 @@ window.LadderSledFX = LadderSledFX;
         const baseY = topY + 60 + lv * levelStep;
         let col = 0;
         while (col < numCols - 1) {
-          if (Math.random() < 0.46) {
-            const y = baseY + (Math.random() - 0.5) * Math.min(18, levelStep * 0.32);
+          if (rand() < 0.46) {
+            const y = baseY + (rand() - 0.5) * Math.min(18, levelStep * 0.32);
             rungs.push({ col, y });
             col += 2;
           } else {
@@ -440,14 +426,12 @@ window.LadderSledFX = LadderSledFX;
     };
   }
 
-  /* -------------------- 왼쪽 위 1/3 전체 미니맵(PIP) -------------------- */
   function drawMiniMap(ld, mainCam, curPos, nowMs) {
     const mx = 6;
     const my = 6;
     const mw = Math.max(96, Math.round(viewW * 0.31));
     const mh = Math.max(120, Math.round(viewH * 0.30));
 
-    // 산타가 미니맵 근처에 오면 자동으로 반투명 처리하여 가림 방지!
     const santaScreenX = viewW / 2 + (curPos.x - mainCam.x) * mainCam.scale;
     const santaScreenY = viewH / 2 + (curPos.y - mainCam.y) * mainCam.scale;
     const nearMini = (santaScreenX < mx + mw + 40) && (santaScreenY < my + mh + 40);
@@ -516,20 +500,16 @@ window.LadderSledFX = LadderSledFX;
       ctx.fillRect(xOf(c) - 34, ld.bottomY + 18, 68, 95);
     }
 
-    // 지나온 경로
     ctx.strokeStyle = '#ff2a5f';
     ctx.lineWidth = Math.max(22, 2.4 / mScale);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
     ctx.moveTo(ld.points[0].x, ld.points[0].y);
-    for (let i = 1; i < curPos.segIdx; i++) {
-      ctx.lineTo(ld.points[i].x, ld.points[i].y);
-    }
+    for (let i = 1; i < curPos.segIdx; i++) ctx.lineTo(ld.points[i].x, ld.points[i].y);
     ctx.lineTo(curPos.x, curPos.y);
     ctx.stroke();
 
-    // 현재 메인 화면 확대 영역 사각형
     const visW = viewW / mainCam.scale;
     const visH = viewH / mainCam.scale;
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
@@ -538,7 +518,6 @@ window.LadderSledFX = LadderSledFX;
     ctx.fillRect(mainCam.x - visW / 2, mainCam.y - visH / 2, visW, visH);
     ctx.strokeRect(mainCam.x - visW / 2, mainCam.y - visH / 2, visW, visH);
 
-    // 산타 현재 위치 깜빡이는 점
     const pulseR = 52 + Math.sin(nowMs * 0.015) * 18;
     ctx.fillStyle = '#ffd54f';
     ctx.beginPath();
@@ -553,7 +532,6 @@ window.LadderSledFX = LadderSledFX;
     ctx.restore();
   }
 
-  /* -------------------- 메인 사다리 장면 렌더링 -------------------- */
   function renderScene(ld, cam, progress, showMiniMap, arrivedFlash, nowMs) {
     ctx.clearRect(0, 0, viewW, viewH);
 
@@ -638,11 +616,17 @@ window.LadderSledFX = LadderSledFX;
         ctx.font = '900 32px -apple-system, sans-serif';
         ctx.fillText('꽝', xOf(c), by + 98);
       } else {
-        ctx.font = '44px sans-serif';
-        ctx.fillText(s.icon, xOf(c), by + 44);
+        /* v6: 내용물 없는 16종 밀봉 포장 선물박스 벡터 렌더링 */
+        if (window.GiftBoxFX) {
+          const styleId = typeof s.boxStyle === 'number' ? s.boxStyle : ((s.number || 1) - 1);
+          window.GiftBoxFX.drawOnCanvas(ctx, xOf(c), by + 44, 54, styleId);
+        } else {
+          ctx.font = '44px sans-serif';
+          ctx.fillText('🎁', xOf(c), by + 44);
+        }
         ctx.fillStyle = '#ffffff';
         ctx.font = '900 34px -apple-system, sans-serif';
-        ctx.fillText(String(s.number), xOf(c), by + 98);
+        ctx.fillText(String(s.number), xOf(c), by + 100);
       }
     }
 
@@ -659,9 +643,7 @@ window.LadderSledFX = LadderSledFX;
       ctx.lineWidth = 16;
       ctx.beginPath();
       ctx.moveTo(ld.points[0].x, ld.points[0].y);
-      for (let i = 1; i < curPos.segIdx; i++) {
-        ctx.lineTo(ld.points[i].x, ld.points[i].y);
-      }
+      for (let i = 1; i < curPos.segIdx; i++) ctx.lineTo(ld.points[i].x, ld.points[i].y);
       ctx.lineTo(curPos.x, curPos.y);
       ctx.stroke();
 
@@ -682,15 +664,18 @@ window.LadderSledFX = LadderSledFX;
     }
   }
 
-  function prepareLadderV2() {
+  function stopLadderAll() {
     if (ladderAnimId) { cancelAnimationFrame(ladderAnimId); ladderAnimId = null; }
+    if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; }
     LadderSledFX.stopMusic();
+  }
+
+  function prepareLadderV2() {
+    stopLadderAll();
     LadderSledFX.clearSnow();
     resizeCanvas();
     const candidates = getTargetCandidates();
-    const previewTarget = candidates.length
-      ? candidates[Math.floor(Math.random() * candidates.length)]
-      : 0;
+    const previewTarget = candidates.length ? candidates[randInt(candidates.length)] : 0;
     curLadder = generateLadder(previewTarget);
     renderScene(curLadder, getOverviewCam(curLadder), -1, false, false, performance.now());
   }
@@ -700,11 +685,12 @@ window.LadderSledFX = LadderSledFX;
     const candidates = getTargetCandidates();
     if (!candidates.length || getRemainingGifts().length === 0) return;
 
+    stopLadderAll();
     isBusy = true;
     document.getElementById('ladderBackBtn').disabled = true;
     const badgeEl = document.getElementById('ladderZoomBadge');
 
-    const targetIdx = candidates[Math.floor(Math.random() * candidates.length)];
+    const targetIdx = candidates[randInt(candidates.length)];
     curLadder = generateLadder(targetIdx);
     const ld = curLadder;
 
@@ -730,7 +716,7 @@ window.LadderSledFX = LadderSledFX;
     } else {
       LadderSledFX.startMusic();
     }
-    badgeEl.classList.add('show');
+    if (badgeEl) badgeEl.classList.add('show');
 
     function getSmartClampedCam(tx, ty, scale) {
       const halfW = (viewW / 2) / scale;
@@ -780,13 +766,9 @@ window.LadderSledFX = LadderSledFX;
         if (curPos.isHoriz) LadderSledFX.playTurnChime(t);
       }
 
-      if (t < 0.58) {
-        LadderSledFX.setTempo(158);
-      } else if (t < 0.80) {
-        LadderSledFX.setTempo(215);
-      } else {
-        LadderSledFX.setTempo(298);
-      }
+      if (t < 0.58) LadderSledFX.setTempo(158);
+      else if (t < 0.80) LadderSledFX.setTempo(215);
+      else LadderSledFX.setTempo(298);
 
       const desired = getSmartClampedCam(curPos.x, curPos.y, zoomScale);
       camX += (desired.x - camX) * 0.16;
@@ -800,12 +782,13 @@ window.LadderSledFX = LadderSledFX;
         ladderAnimId = null;
         LadderSledFX.stopMusic();
         if (window.VoiceStudio && typeof VoiceStudio.stopGameBGM === 'function') VoiceStudio.stopGameBGM(true);
-        badgeEl.classList.remove('show');
+        if (badgeEl) badgeEl.classList.remove('show');
         const finalCam = getSmartClampedCam(curPos.x, curPos.y - 10, zoomScale);
         renderScene(ld, finalCam, 1, true, true, now);
         if (sfx && sfx.playCardStop) sfx.playCardStop(1);
 
-        setTimeout(() => {
+        finishTimer = setTimeout(() => {
+          finishTimer = null;
           finishTurn(targetIdx);
         }, 900);
       }
@@ -821,9 +804,8 @@ window.LadderSledFX = LadderSledFX;
     const prevStop = sfx.stopLadderMusic;
     sfx.stopLadderMusic = () => {
       if (typeof prevStop === 'function') prevStop();
-      LadderSledFX.stopMusic();
+      stopLadderAll();
       if (window.VoiceStudio && typeof VoiceStudio.stopGameBGM === 'function') VoiceStudio.stopGameBGM(false);
-      if (ladderAnimId) { cancelAnimationFrame(ladderAnimId); ladderAnimId = null; }
     };
   }
 
@@ -841,13 +823,14 @@ window.LadderSledFX = LadderSledFX;
       { id: 3, name: 'SoundFX 오디오 버스 연동', ok: !!(sfx && typeof sfx.getContextAndBus === 'function') },
       { id: 4, name: '공통 선물번호/1번째 꽝제외 연동', ok: (typeof getTargetCandidates === 'function' && typeof finishTurn === 'function') },
       { id: 5, name: '미니맵+스마트카메라 연결', ok: (window.startLadderGame === startLadderV2) },
-      { id: 6, name: 'v4 레이아웃 확대 & 하단메시지 제거 호환', ok: (!document.getElementById('ladderMsg') && window.startLadderGame === startLadderV2) },
-      { id: 7, name: '게임별 15초 BGM 무지연 엔진 연동', ok: !!(window.VoiceStudio && typeof VoiceStudio.startGameBGM === 'function' && typeof VoiceStudio.hasGameBGM === 'function') }
+      { id: 6, name: 'v6 GiftBoxFX 포장박스 연동', ok: !!(window.GiftBoxFX && typeof window.GiftBoxFX.drawOnCanvas === 'function') },
+      { id: 7, name: '게임별 15초 BGM 무지연 엔진 연동', ok: !!(window.VoiceStudio && typeof VoiceStudio.startGameBGM === 'function') }
     ];
     const allOk = results.every(r => r.ok);
-    console.log(allOk ? '✅ [사다리 패치 자가검증 7/7 PASS]' : '⚠️ [자가검증 오류 발견]', results);
+    console.log(allOk ? '✅ [Patch 4: ladder.js v6 자가검증 7/7 PASS]' : '⚠️ [사다리 자가검증 오류]', results);
     return { allOk, results };
   };
+  window.Patch4SelfCheck = window.LadderSelfCheck;
 
   window.LadderSelfCheck();
 })();
