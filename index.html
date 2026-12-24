@@ -911,24 +911,15 @@
     </div>
 
     <div class="vs-tabs">
-      <button id="vsTabVoiceBtn" class="vs-tab-btn active oneline" onclick="switchSettingsTab('voice')">🎤 당첨·꽝 음성</button>
-      <button id="vsTabBgmBtn" class="vs-tab-btn oneline" onclick="switchSettingsTab('bgm')">🎵 15초 BGM</button>
+      <button id="vsTabBgmBtn" class="vs-tab-btn active oneline" onclick="switchSettingsTab('bgm')">🎵 15초 BGM</button>
+      <button id="vsTabVoiceBtn" class="vs-tab-btn oneline" onclick="switchSettingsTab('voice')">🎤 당첨·꽝 음성</button>
     </div>
 
-    <div id="vsPanelVoice" class="vs-tab-panel active">
-      <div class="vs-box">
-        <div class="vs-row">
-          <div style="min-width:0;flex:1;">
-            <div class="vs-title oneline">🤖 한국어 자동 방송</div>
-            <div id="ttsDiagText" class="vs-status oneline" style="color:#93c5fd;">음성 엔진 확인 중...</div>
-          </div>
-          <button id="ttsToggleBtn" class="toggle-pill on" onclick="VoiceStudio.toggleTTS()">ON</button>
-        </div>
-      </div>
+    <div id="vsPanelVoice" class="vs-tab-panel">
 
       <div class="vs-box">
         <div class="vs-title oneline">🎉 당첨 가족 음성 / MP3</div>
-        <div id="winClipStatus" class="vs-status empty oneline">기본: 빵빠레 + 자동방송</div>
+        <div id="winClipStatus" class="vs-status empty oneline">기본: 빵빠레 효과음</div>
         <div class="vs-btn-grid">
           <button id="recWinBtn" class="vs-btn rec oneline" onclick="VoiceStudio.toggleRecord('win')">🔴 바로 녹음</button>
           <button class="vs-btn file oneline" onclick="document.getElementById('winFileInput').click()">📁 파일 선택</button>
@@ -941,7 +932,7 @@
 
       <div class="vs-box">
         <div class="vs-title oneline">🤣 꽝 가족 음성 / MP3</div>
-        <div id="kkwangClipStatus" class="vs-status empty oneline">기본: 효과음 + 자동방송</div>
+        <div id="kkwangClipStatus" class="vs-status empty oneline">기본: 꽝 효과음</div>
         <div class="vs-btn-grid">
           <button id="recKkwangBtn" class="vs-btn rec oneline" onclick="VoiceStudio.toggleRecord('kkwang')">🔴 바로 녹음</button>
           <button class="vs-btn file oneline" onclick="document.getElementById('kkwangFileInput').click()">📁 파일 선택</button>
@@ -958,7 +949,7 @@
       </div>
     </div>
 
-    <div id="vsPanelBgm" class="vs-tab-panel">
+    <div id="vsPanelBgm" class="vs-tab-panel active">
       <div id="bgmListContainer"></div>
       <div class="bgm-note oneline">※ 공용 bgm_c1~c6 자동적용 · 직접선택 우선</div>
     </div>
@@ -995,8 +986,9 @@
 </div>
 
 <!-- 공용 모듈 로드 -->
-<script src="giftbox.js?v=6"></script>
-<script src="audio_guard.js?v=6"></script>
+<script src="giftbox.js?v=7"></script>
+<script src="auth_lock.js?v=7"></script>
+<script src="audio_guard.js?v=7"></script>
 
 <script>
 /* ==========================================================================
@@ -1302,6 +1294,7 @@ function loadState() {
         seenNums.add(s.number);
         if (typeof s.boxStyle !== 'number' || !Number.isFinite(s.boxStyle)) s.boxStyle = (s.number - 1) % boxCount;
         s.icon = '🎁';
+        if (typeof s.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(s.color)) s.color = SLICE_PALETTE[(s.number - 1) % SLICE_PALETTE.length];
       }
       return true;
     });
@@ -1699,8 +1692,7 @@ function startCardGame() {
   eligible.forEach(idx => {
     const el = cardEls[idx];
     el.classList.remove('eliminated', 'finalist', 'winner-reveal', 'slow-spin', 'ultra-slow-spin');
-    const frame = el.querySelector('.mb-frame');
-    if (frame) frame.style.animationDelay = (SecureUtil.random() * 0.36).toFixed(2) + 's';
+    /* v7.0: 바둑판 세로 동시 회전 */
     el.classList.add('spinning');
   });
   SoundFX.playTick(1.3, 0.45);
@@ -1808,14 +1800,16 @@ function initSnow() {
   }));
 }
 function drawSnow() {
-  snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-  snowCtx.fillStyle = '#ffffff';
-  for (const f of flakes) {
-    f.y += f.vy; f.x += f.vx + Math.sin(f.y * 0.015) * 0.3;
-    if (f.y > snowCanvas.height + 6) { f.y = -6; f.x = Math.random() * snowCanvas.width; }
-    snowCtx.globalAlpha = f.o; snowCtx.beginPath(); snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2); snowCtx.fill();
+  if (!document.hidden) {
+    snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+    snowCtx.fillStyle = '#ffffff';
+    for (const f of flakes) {
+      f.y += f.vy; f.x += f.vx + Math.sin(f.y * 0.015) * 0.3;
+      if (f.y > snowCanvas.height + 6) { f.y = -6; f.x = Math.random() * snowCanvas.width; }
+      snowCtx.globalAlpha = f.o; snowCtx.beginPath(); snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2); snowCtx.fill();
+    }
+    snowCtx.globalAlpha = 1;
   }
-  snowCtx.globalAlpha = 1;
   requestAnimationFrame(drawSnow);
 }
 
@@ -1961,24 +1955,27 @@ document.addEventListener('visibilitychange', () => {
 })();
 </script>
 
-<!-- 게임 전용 모듈 로드 -->
-<script src="dice.js?v=6"></script>
-<script src="ladder.js?v=6"></script>
-<script src="claw.js?v=6"></script>
-<script src="race.js?v=6"></script>
+<!-- 게임 전용 모듈 & v7.0 UI 패치 로드 -->
+<script src="dice.js?v=7"></script>
+<script src="ladder.js?v=7"></script>
+<script src="claw.js?v=7"></script>
+<script src="race.js?v=7"></script>
+<script src="ui_v7_patch.js?v=7"></script>
 <script>
 window.RunAllSelfChecks = function () {
   const reports = {
+    pAuth: typeof window.PatchAuthSelfCheck === 'function' ? window.PatchAuthSelfCheck() : { allOk: false },
     p1: typeof window.Patch1SelfCheck === 'function' ? window.Patch1SelfCheck() : { allOk: false },
     p2: typeof window.Patch2SelfCheck === 'function' ? window.Patch2SelfCheck() : { allOk: false },
     p3: typeof window.Patch3SelfCheck === 'function' ? window.Patch3SelfCheck() : { allOk: false },
     p4: typeof window.Patch4SelfCheck === 'function' ? window.Patch4SelfCheck() : { allOk: false },
     p5Claw: typeof window.PatchClawSelfCheck === 'function' ? window.PatchClawSelfCheck() : { allOk: false },
     p6Race: typeof window.PatchRaceSelfCheck === 'function' ? window.PatchRaceSelfCheck() : { allOk: false },
+    pUIv7: typeof window.PatchUIv7SelfCheck === 'function' ? window.PatchUIv7SelfCheck() : { allOk: false },
     main: { allOk: !!(window.GameRegistry && GameRegistry.all().length >= 6 && document.getElementById('screen-claw') && document.getElementById('screen-race')) }
   };
   const allPass = Object.values(reports).every(r => r && r.allOk);
-  console.log(allPass ? '🎉 [전체 v6.1 (6종 게임) 통합 자가검증 ALL PASS!]' : '⚠️ [일부 패치 검증 오류]', reports);
+  console.log(allPass ? '🎉 [전체 v7.0 통합 자가검증 ALL PASS!]' : '⚠️ [일부 패치 검증 오류]', reports);
   return { allPass, reports };
 };
 window.RunAllSelfChecks();

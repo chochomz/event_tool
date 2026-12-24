@@ -1,7 +1,8 @@
 /* ==========================================================================
-   26년도 성탄절 가족 나눔 이벤트 - Game 6: race.js (v1.0)
+   26년도 성탄절 가족 나눔 이벤트 - Game 6: race.js (v1.1)
    - 산타 썰매 대경주 (최대 6레인 정예 출전 + 부스터 역전극 + 사진 판독!)
    - 0~10초 엎치락뒤치락 혼전 / 10~15초 황금 스퍼트 & 결승선 슬로우 플래시
+   - v1.1: fadeFlash rAF ID를 animId에 통합 (stopRaceGame 시 완벽 취소)
    ========================================================================== */
 (function () {
   'use strict';
@@ -34,7 +35,6 @@
     const now = c.currentTime;
 
     if (type === 'bang') {
-      /* 출발 총성! */
       const len = Math.floor(c.sampleRate * 0.22);
       const buf = c.createBuffer(1, len, c.sampleRate);
       const ch = buf.getChannelData(0);
@@ -50,7 +50,6 @@
       src.connect(lp); lp.connect(g); g.connect(bus);
       src.start(now);
     } else if (type === 'boost') {
-      /* 황금 부스터 슝~! */
       const o = c.createOscillator();
       const g = c.createGain();
       o.type = 'sawtooth';
@@ -61,7 +60,6 @@
       o.connect(g); g.connect(bus);
       o.start(now); o.stop(now + 0.3);
     } else if (type === 'flash') {
-      /* 사진 판독 셔터 찰칵! */
       const o = c.createOscillator();
       const g = c.createGain();
       o.type = 'triangle';
@@ -108,15 +106,12 @@
     c.closePath();
   }
 
-  /* 6구간 키프레임 보간으로 박진감 넘치는 역전 궤적 생성 */
   function createWaypoints(isWinner, isRunnerUp) {
     const times = [0, 0.22, 0.48, 0.74, 0.90, 1.0];
     let vals;
     if (isWinner) {
-      /* 중위권에서 74% 이후 황금 스퍼트로 코 차이 대역전 우승! */
       vals = [0, 0.19 + rand() * 0.06, 0.45 + rand() * 0.06, 0.72 + rand() * 0.04, 0.925, 1.000];
     } else if (isRunnerUp) {
-      /* 초반~중반 1등 선두 질주하다 결승선 코앞에서 간발의 차 2위! */
       vals = [0, 0.25 + rand() * 0.05, 0.53 + rand() * 0.05, 0.77 + rand() * 0.03, 0.922, 0.985];
     } else {
       const endVal = 0.84 + rand() * 0.12;
@@ -129,7 +124,6 @@
         endVal
       ];
     }
-    /* 단조 증가 보장 */
     for (let i = 1; i < vals.length; i++) {
       if (vals[i] < vals[i - 1] + 0.03) vals[i] = vals[i - 1] + 0.03;
     }
@@ -145,12 +139,10 @@
     let i = 0;
     while (i < T.length - 2 && u > T[i + 1]) i++;
     const segU = (u - T[i]) / Math.max(0.0001, T[i + 1] - T[i]);
-    /* 스무스스텝 곡선으로 부드러운 가감속 */
     const s = segU * segU * (3 - 2 * segU);
     return V[i] + (V[i + 1] - V[i]) * s;
   }
 
-  /* 출전 선수 6명(이하) 자동 구성 */
   function buildRacers(winnerSlotIdx = -1) {
     const eligible = typeof getEligibleIndices === 'function' ? getEligibleIndices() : [];
     if (!eligible.length) { racers = []; return; }
@@ -215,7 +207,6 @@
     const finishX = viewW - 34;
     const trackLen = Math.max(120, finishX - startX);
 
-    /* 1) 설원 배경 & 레인 구분 */
     const bg = c.createLinearGradient(0, 0, 0, viewH);
     bg.addColorStop(0, '#0f172a');
     bg.addColorStop(1, '#1e293b');
@@ -227,7 +218,6 @@
       c.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.055)' : 'rgba(148, 163, 184, 0.03)';
       c.fillRect(0, ly, viewW, laneH);
 
-      /* 레인 구분 눈선 */
       c.strokeStyle = 'rgba(226, 232, 240, 0.2)';
       c.lineWidth = 1.2;
       c.setLineDash([7, 7]);
@@ -238,7 +228,6 @@
       c.setLineDash([]);
     }
 
-    /* 2) 거리 안내선 (25%, 50%, 75%) */
     [0.25, 0.5, 0.75].forEach(p => {
       const gx = startX + trackLen * p;
       c.strokeStyle = 'rgba(255, 213, 79, 0.16)';
@@ -249,7 +238,6 @@
       c.stroke();
     });
 
-    /* 출발선 */
     c.strokeStyle = 'rgba(255, 255, 255, 0.55)';
     c.lineWidth = 3;
     c.beginPath();
@@ -257,7 +245,6 @@
     c.lineTo(startX, viewH - botPad);
     c.stroke();
 
-    /* 결승선 체커 패턴 (🏁 FINISH) */
     const sq = 8;
     const rows = Math.ceil((viewH - topPad - botPad) / sq);
     for (let r = 0; r < rows; r++) {
@@ -270,7 +257,6 @@
     c.lineWidth = 2;
     c.strokeRect(finishX, topPad, sq * 2, viewH - topPad - botPad);
 
-    /* 3) 눈가루 / 황금 부스터 파티클 */
     for (let i = snowSpray.length - 1; i >= 0; i--) {
       const p = snowSpray[i];
       p.x += p.vx;
@@ -286,13 +272,11 @@
       c.restore();
     }
 
-    /* 4) 각 레인 좌측 번호표 + 달리는 산타 썰매 */
     racers.forEach((rc, i) => {
       const cy = topPad + i * laneH + laneH * 0.5;
       const sx = startX + rc.prog * trackLen;
       const bob = rc.speed > 0.0005 ? Math.sin(nowMs * 0.024 + i) * 2.5 : 0;
 
-      /* 좌측 레인 번호 배지 */
       const badgeH = Math.min(34, laneH * 0.64);
       roundRect(c, 6, cy - badgeH / 2, 42, badgeH, 8);
       c.fillStyle = rc.laneColor;
@@ -307,11 +291,9 @@
       c.font = '900 13px -apple-system, sans-serif';
       c.fillText(rc.slot.type === 'kkwang' ? '꽝' : `${rc.slot.number}번`, 27, cy + 0.5);
 
-      /* 달리는 썰매 본체 */
       c.save();
       c.translate(sx, cy + bob);
 
-      /* 황금/화염 부스터 이펙트 */
       if (rc.goldBoost) {
         c.save();
         c.shadowColor = '#ffd54f';
@@ -328,7 +310,6 @@
         c.fillText('🔥', -25, 2);
       }
 
-      /* 썰매 날 (황금 스키) */
       c.strokeStyle = rc.goldBoost ? '#fff8dc' : '#ffd54f';
       c.lineWidth = 3.2;
       c.lineCap = 'round';
@@ -338,7 +319,6 @@
       c.quadraticCurveTo(22, 13, 21, 6);
       c.stroke();
 
-      /* 썰매 몸체 */
       roundRect(c, -16, 2, 30, 10, 4);
       c.fillStyle = rc.laneColor;
       c.fill();
@@ -346,7 +326,6 @@
       c.strokeStyle = '#ffd54f';
       c.stroke();
 
-      /* 썰매 뒷칸: 밀봉 포장 선물박스 또는 꽝 아이콘 */
       if (rc.slot.type === 'gift' && window.GiftBoxFX) {
         window.GiftBoxFX.drawOnCanvas(c, -9, -6, Math.min(24, laneH * 0.44), rc.slot.boxStyle);
       } else {
@@ -354,14 +333,12 @@
         c.fillText('🤣', -9, -6);
       }
 
-      /* 앞칸 드라이버 */
       c.font = `${Math.min(22, Math.round(laneH * 0.42))}px sans-serif`;
       c.fillText(rc.driver, 8, -7);
 
       c.restore();
     });
 
-    /* 5) 사진 판독(Photo Finish) 테두리 글로우 & 카메라 플래시 */
     if (isPhotoFinish) {
       c.save();
       c.strokeStyle = 'rgba(255, 213, 79, 0.85)';
@@ -449,7 +426,6 @@
       const elapsed = now - startTime;
       const rawT = Math.min(1, elapsed / totalMs);
 
-      /* 막판 13.4~15.0초 구간을 초긴장 슬로우모션으로 시간 매핑 */
       let u;
       if (rawT < 0.89) {
         u = (rawT / 0.89) * 0.935;
@@ -509,9 +485,10 @@
         const fadeFlash = () => {
           flashAlpha = Math.max(0, flashAlpha - 0.08);
           drawScene(performance.now(), false);
-          if (flashAlpha > 0.02) requestAnimationFrame(fadeFlash);
+          if (flashAlpha > 0.02) animId = requestAnimationFrame(fadeFlash);
+          else animId = null;
         };
-        requestAnimationFrame(fadeFlash);
+        animId = requestAnimationFrame(fadeFlash);
 
         finishTimer = setTimeout(() => {
           finishTimer = null;
