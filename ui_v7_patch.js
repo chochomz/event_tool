@@ -1,6 +1,6 @@
 /* ==========================================================================
-   26년도 성탄절 가족 나눔 이벤트 - Patch 3: ui_v7_patch.js (v1.0)
-   - 카드번호 게임: 바둑판 격자(외곽 테두리만) + 빈칸 선물상자 + 세로 동시회전
+   26년도 성탄절 가족 나눔 이벤트 - Patch 3: ui_v7_patch.js (v1.1)
+   - 카드번호 게임: 바둑판 격자 + 빈칸 선물상자 + 세로 동시회전 + 번호 2배 확대
    - 메인 게임선택 화면: 6종 게임 아이콘별 부드러운 미세 모션 (GPU 가속)
    - 음원·음성 설정 기본값: 15초 BGM 탭 자동 활성화 보강 + 백그라운드 절전
    ========================================================================== */
@@ -12,7 +12,7 @@
     const style = document.createElement('style');
     style.id = 'uiV7PatchCSS';
     style.textContent = `
-      /* ================= 5번: 카드게임 바둑판 격자 + 세로 동시회전 ================= */
+      /* ================= 5번: 카드게임 바둑판 격자 + 세로 동시회전 + 번호 2배 ================= */
       #screen-cards .card-stage {
         padding: 5px 4px;
       }
@@ -36,20 +36,46 @@
       }
       #screen-cards .grid-card[data-last-col="1"] { border-right: none; }
       #screen-cards .grid-card[data-last-row="1"] { border-bottom: none; }
+      #screen-cards .grid-card .mb-frame { display: none !important; }
 
-      /* 개별 카드 테두리(.mb-frame) 비활성화 -> 깔끔한 바둑판 유지 */
-      #screen-cards .grid-card .mb-frame {
-        display: none !important;
-      }
-
+      /* 세로 컴팩트 배치: 상단 미니 선물상자 + 중앙 2배 초대형 번호 */
       #screen-cards .grid-card .c-content {
         width: 100%;
         height: 100%;
-        gap: 4px;
-        padding: 4px 2px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        padding: 2px;
         transform-style: preserve-3d;
         backface-visibility: visible;
         will-change: transform;
+      }
+      #screen-cards .grid-card .c-gift {
+        font-size: clamp(14px, 3.8vw, 21px) !important;
+        line-height: 1;
+      }
+      #screen-cards .grid-card .c-num {
+        font-size: clamp(36px, 11.5vw, 66px) !important;
+        font-weight: 900;
+        line-height: 0.96;
+        letter-spacing: -1.2px;
+        text-shadow: 0 3px 10px rgba(0, 0, 0, 0.92);
+      }
+      #screen-cards .grid-card.kkwang-card .c-num {
+        font-size: clamp(30px, 9.6vw, 54px) !important;
+        line-height: 1;
+      }
+      /* 열 개수(3열/5열)에 따른 초대형 번호 자동 비례 */
+      #screen-cards .card-grid[data-cols="3"] .grid-card .c-num {
+        font-size: clamp(44px, 13.5vw, 76px) !important;
+      }
+      #screen-cards .card-grid[data-cols="5"] .grid-card .c-num {
+        font-size: clamp(28px, 8.6vw, 48px) !important;
+      }
+      #screen-cards .card-grid[data-cols="5"] .grid-card.kkwang-card .c-num {
+        font-size: clamp(24px, 7.2vw, 40px) !important;
       }
 
       /* 빈 바둑판 칸: 장식용 밀봉 선물상자 */
@@ -58,8 +84,8 @@
         pointer-events: none;
       }
       #screen-cards .grid-card.filler-card .c-gift {
-        opacity: 0.76;
-        transform: scale(0.92);
+        font-size: clamp(28px, 7.5vw, 44px) !important;
+        opacity: 0.78;
       }
 
       /* 생존한 모든 카드가 0s 동일 위상으로 세로(rotateX) 동시 회전 */
@@ -67,7 +93,7 @@
         background: rgba(56, 189, 248, 0.09);
       }
       #screen-cards .grid-card.spinning .c-content {
-        opacity: 0.92 !important;
+        opacity: 0.94 !important;
         filter: none !important;
         animation: v7CardVertSpin 0.44s linear infinite !important;
         animation-delay: 0s !important;
@@ -92,7 +118,7 @@
         100% { transform: rotateX(360deg) scaleY(1); }
       }
 
-      /* 탈락 칸: 격자선 유지 + 내부만 조용히 어둡게 */
+      /* 탈락 칸 */
       #screen-cards .grid-card.eliminated {
         opacity: 1 !important;
         transform: none !important;
@@ -105,7 +131,7 @@
         transform: scale(0.9);
       }
 
-      /* 최종 당첨 칸: 바둑판 셀 내부 황금 스포트라이트 팝업 */
+      /* 최종 당첨 칸 */
       #screen-cards .grid-card.winner-reveal {
         animation: none !important;
         background: radial-gradient(circle at 50% 50%, rgba(255, 213, 79, 0.56), rgba(225, 29, 72, 0.62)) !important;
@@ -118,8 +144,8 @@
       }
       @keyframes v7CardWinPop {
         0%   { transform: rotateX(140deg) scale(0.78); }
-        60%  { transform: rotateX(0deg) scale(1.20); }
-        100% { transform: rotateX(0deg) scale(1.10); }
+        60%  { transform: rotateX(0deg) scale(1.18); }
+        100% { transform: rotateX(0deg) scale(1.08); }
       }
 
       /* ================= 6번: 홈 화면 6종 게임 아이콘 미세 모션 ================= */
@@ -168,7 +194,6 @@
         65%      { transform: translateX(0px) translateY(1px); }
       }
 
-      /* 백그라운드 진입 시 CSS 애니메이션 절전 */
       body.app-paused .mini-wheel-spin,
       body.app-paused .game-choice-btn .choice-graphic svg,
       body.app-paused .setup-icon {
@@ -178,14 +203,12 @@
     document.head.appendChild(style);
   }
 
-  /* 빈 바둑판 칸 수 계산 (자가검증용 분리) */
   function calcFillerCount(totalSlots, cols) {
     const c = Math.max(1, Number(cols) || 4);
     const rem = totalSlots % c;
     return rem === 0 ? 0 : (c - rem);
   }
 
-  /* 바둑판 격자 후처리: 빈칸 선물상자 채움 + 외곽 경계 표시 */
   function enhanceCardGridBoard() {
     const grid = document.getElementById('cardGrid');
     if (!grid) return;
@@ -195,6 +218,8 @@
     if (!total) return;
 
     const cols = Number(grid.style.getPropertyValue('--cols')) || (total <= 12 ? 3 : (total <= 24 ? 4 : 5));
+    grid.dataset.cols = String(cols);
+
     const fillerCount = calcFillerCount(total, cols);
     const boxStyles = window.GiftBoxFX ? window.GiftBoxFX.getStyleCount() : 16;
 
@@ -220,7 +245,6 @@
     });
   }
 
-  /* 홈 게임 선택 카드에 data-game-id 자동 매핑 (6종 모션 연결) */
   function tagHomeGameCards() {
     const list = document.getElementById('homeGameList');
     if (!list || !window.GameRegistry) return;
@@ -234,7 +258,6 @@
   }
 
   function hookExistingFunctions() {
-    /* 1) renderCardGrid 래핑 -> 바둑판 빈칸 선물상자 & 경계 자동 적용 */
     if (typeof window.renderCardGrid === 'function' && !window.renderCardGrid.__v7Wrapped) {
       const origRender = window.renderCardGrid;
       const wrapped = function () {
@@ -246,7 +269,6 @@
       window.renderCardGrid = wrapped;
     }
 
-    /* 2) GameRegistry.renderHomeCards 래핑 -> 6종 모션 ID 태깅 */
     if (window.GameRegistry && typeof window.GameRegistry.renderHomeCards === 'function' && !window.GameRegistry.renderHomeCards.__v7Wrapped) {
       const origHome = window.GameRegistry.renderHomeCards;
       const wrappedHome = function () {
@@ -259,7 +281,6 @@
     }
     tagHomeGameCards();
 
-    /* 3) switchSettingsTab 무음 전환 옵션 지원 (기본 탭 15초 BGM) */
     if (typeof window.switchSettingsTab === 'function' && !window.switchSettingsTab.__v7Wrapped) {
       window.switchSettingsTab = function (tab, silent) {
         if (!silent && window.SoundFX) {
@@ -299,17 +320,16 @@
 
   window.UIV7Patch = { init, enhanceCardGridBoard, tagHomeGameCards, calcFillerCount };
 
-  /* -------------------- Patch 3 (ui_v7_patch.js) 자가검증 -------------------- */
   window.PatchUIv7SelfCheck = function () {
     const fillerOk = (calcFillerCount(17, 4) === 3 && calcFillerCount(20, 4) === 0 && calcFillerCount(10, 3) === 2);
     const taggedCount = document.querySelectorAll('#homeGameList .game-choice-btn[data-game-id]').length;
     const checks = [
-      { id: 1, name: '바둑판 CSS & 홈 6종 모션 스타일 주입', ok: !!document.getElementById('uiV7PatchCSS') },
+      { id: 1, name: '바둑판 CSS & 초대형 번호 2배 스타일 주입', ok: !!document.getElementById('uiV7PatchCSS') },
       { id: 2, name: '빈 바둑판 선물상자 칸수 계산 검증', ok: fillerOk },
       { id: 3, name: '홈 6종 게임 아이콘 모션 태깅 확인', ok: taggedCount >= 6 }
     ];
     const allOk = checks.every(x => x.ok);
-    console.log(allOk ? '✅ [Patch 3: ui_v7_patch.js 자가검증 3/3 PASS]' : '⚠️ [Patch 3 오류]', checks);
+    console.log(allOk ? '✅ [Patch 3: ui_v7_patch.js v1.1 자가검증 3/3 PASS]' : '⚠️ [Patch 3 오류]', checks);
     return { allOk, checks };
   };
 })();
