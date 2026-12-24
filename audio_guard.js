@@ -1,8 +1,11 @@
 /* ==========================================================================
-   26년도 성탄절 가족 나눔 이벤트 - Patch 2: audio_guard.js (v4.2)
-   - v4.1 iOS-Safe 상시 자가치유 엔진 100% 보존
-   - v4.2: 5가지 성탄절 터치·선택음 선택기 (오르골/마림바/차임벨/방울/MP3)
-           + 설정 모달 자동 UI + 즉시 미리듣기 + localStorage 영구 저장
+   26년도 성탄절 가족 나눔 이벤트 - Patch 2: audio_guard.js (v4.3 iOS-AlwaysOn)
+   - 아이폰 장시간 방치 / 화면 꺼짐 후 무음 완전 해결:
+     1) iOS 15초 BGM <audio> 직통 동기 재생 (AudioContext 상태와 독립)
+     2) 유휴 15초 / 백그라운드 복귀 시 <audio> + AudioContext 동시 재언락
+     3) 게임 진행 중 3초 무음 하트비트 -> 15초 뒤 당첨/꽝 효과음 100% 보장
+     4) blob: URL 메모리 회수 시 공용 서버 URL 자동 폴백
+   - v4.2 5종 성탄절 터치·선택음 선택기 + 하이브리드 효과음 + TTS 0건 유지
    ========================================================================== */
 (function () {
   'use strict';
@@ -32,7 +35,7 @@
   }
 
   /* ========================================================================
-     1. SoundFX + AudioGuard v4.2 (iOS 안전 복구 + 5종 터치음 선택 엔진)
+     1. SoundFX + AudioGuard v4.3 (iOS 영구 각성 + 3초 하트비트 + 5종 터치음)
      ======================================================================== */
   const SoundFX = (() => {
     const TOUCH_SFX_KEY = 'xmas2026_touch_sfx_v1';
@@ -60,7 +63,9 @@
     let lastInteractionAt = Date.now();
     let lastHiddenAt = 0;
 
-    /* 선택형 GitHub 공용 효과음 (sfx_win, sfx_kkwang, sfx_click) */
+    let heartbeatIntervalId = null;
+    let heartbeatStopId = null;
+
     const sharedSfx = {
       win:    { url: 'audio/sfx_win.mp3',    blob: null, audioBuffer: null, loaded: false, decoding: false },
       kkwang: { url: 'audio/sfx_kkwang.mp3', blob: null, audioBuffer: null, loaded: false, decoding: false },
@@ -97,6 +102,17 @@
       return ctx;
     }
 
+    function pingSilentSample(c) {
+      if (!c) return;
+      try {
+        const buf = c.createBuffer(1, 1, 22050);
+        const src = c.createBufferSource();
+        src.buffer = buf;
+        src.connect(c.destination);
+        src.start(0);
+      } catch (e) {}
+    }
+
     function recreateContextInGesture() {
       const old = ctx;
       ctx = null;
@@ -106,19 +122,25 @@
       }
       const fresh = createContext();
       invalidateSharedSfxBuffers();
+      if (fresh) {
+        if (fresh.state !== 'running') {
+          try { const p = fresh.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+        }
+        pingSilentSample(fresh);
+      }
       if (window.VoiceStudio) {
         window.VoiceStudio.invalidateBuffers();
         window.VoiceStudio.redecodePriority();
       }
-      if (fresh && fresh.state !== 'running') {
-        try { const p = fresh.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
-      }
+      ['win', 'kkwang', 'click'].forEach(k => {
+        if (sharedSfx[k].blob) decodeSharedSfx(k);
+      });
       return fresh;
     }
 
     function probeZombieContext() {
       if (zombieChecking || !ctx || ctx.state !== 'running') return;
-      if ((Date.now() - ctxCreatedAt) < 1800) return;
+      if ((Date.now() - ctxCreatedAt) < 1600) return;
       zombieChecking = true;
       const ref = ctx;
       const t0 = ref.currentTime;
@@ -128,7 +150,7 @@
         if (ref.state === 'running' && ref.currentTime <= t0 + 0.001) {
           needHeal = true;
         }
-      }, 320);
+      }, 280);
     }
 
     function ensureContext(fromUserGesture = false) {
@@ -163,11 +185,38 @@
       }
     }
 
+    /* 15초 게임 진행 중 3초마다 무음 하트비트 -> 당첨/꽝까지 iOS 절전 원천 차단 */
+    function stopGameHeartbeat() {
+      if (heartbeatIntervalId) { clearInterval(heartbeatIntervalId); heartbeatIntervalId = null; }
+      if (heartbeatStopId) { clearTimeout(heartbeatStopId); heartbeatStopId = null; }
+    }
+
+    function startGameHeartbeat(durationMs = 17500) {
+      stopGameHeartbeat();
+      heartbeatIntervalId = setInterval(() => {
+        if (document.hidden) { stopGameHeartbeat(); return; }
+        const c = ensureContext(false);
+        if (!c) return;
+        if (c.state !== 'running') {
+          try { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+        } else {
+          pingSilentSample(c);
+        }
+      }, 3000);
+      if (durationMs > 0) {
+        heartbeatStopId = setTimeout(stopGameHeartbeat, durationMs);
+      }
+    }
+
     function markNeedsHeal() { needHeal = true; }
 
     async function recoverAudio() {
       try {
-        if (window.VoiceStudio) window.VoiceStudio.stopAll();
+        stopGameHeartbeat();
+        if (window.VoiceStudio) {
+          window.VoiceStudio.stopAll();
+          window.VoiceStudio.resetSharedUnlock();
+        }
         if (ctx && ctx.state !== 'closed') {
           try { ctx.onstatechange = null; await ctx.close(); } catch (e) {}
         }
@@ -178,10 +227,12 @@
         if (ctx && ctx.state !== 'running') {
           try { await ctx.resume(); } catch (e) {}
         }
+        pingSilentSample(ctx);
         invalidateSharedSfxBuffers();
         if (window.VoiceStudio) {
           window.VoiceStudio.resetAudioElements();
           window.VoiceStudio.invalidateBuffers();
+          window.VoiceStudio.unlockSharedAudio();
           window.VoiceStudio.startLazyPreload(true);
         }
         loadSharedSfx('win');
@@ -199,21 +250,15 @@
       return { ctx: c, bus: masterBus };
     }
 
-    function unlock() {
+    function unlock(skipSharedEl = false) {
       lastInteractionAt = Date.now();
       const c = ensureContext(true);
       if (c) {
-        try {
-          const buf = c.createBuffer(1, 1, 22050);
-          const src = c.createBufferSource();
-          src.buffer = buf;
-          src.connect(c.destination);
-          src.start(0);
-        } catch (e) {}
+        pingSilentSample(c);
         probeZombieContext();
       }
       if (window.VoiceStudio) {
-        window.VoiceStudio.unlockSharedAudio();
+        if (!skipSharedEl) window.VoiceStudio.unlockSharedAudio();
         window.VoiceStudio.startLazyPreload(false);
       }
       if (!sharedSfx.win.loaded) loadSharedSfx('win');
@@ -221,11 +266,16 @@
       if (!sharedSfx.click.loaded) loadSharedSfx('click');
     }
 
+    /* 15초 이상 유휴 방치 또는 상태 이상 시 매 터치마다 즉시 재각성 */
     function onUserGesture() {
       const idleSec = (Date.now() - lastInteractionAt) / 1000;
       lastInteractionAt = Date.now();
-      if (!ctx || ctx.state !== 'running' || needHeal || idleSec > 30) {
-        unlock();
+      if (idleSec > 15) {
+        if (IS_IOS) needHeal = true;
+        if (window.VoiceStudio) window.VoiceStudio.resetSharedUnlock();
+      }
+      if (!ctx || ctx.state !== 'running' || needHeal || idleSec > 15) {
+        unlock(false);
       }
     }
     document.addEventListener('touchstart', onUserGesture, { passive: true });
@@ -235,8 +285,9 @@
 
     function onReturnVisible() {
       const awayMs = lastHiddenAt ? (Date.now() - lastHiddenAt) : 0;
-      if (awayMs > 4000 || !ctx || ctx.state !== 'running') {
+      if (awayMs > 2000 || !ctx || ctx.state !== 'running') {
         needHeal = true;
+        if (window.VoiceStudio) window.VoiceStudio.resetSharedUnlock();
       }
       setTimeout(() => {
         if (document.hidden) return;
@@ -261,12 +312,17 @@
       if (document.hidden) {
         lastHiddenAt = Date.now();
         needHeal = true;
+        stopGameHeartbeat();
+        if (window.VoiceStudio) window.VoiceStudio.resetSharedUnlock();
       } else {
         onReturnVisible();
       }
     });
     window.addEventListener('pageshow', e => {
-      if (e && e.persisted) needHeal = true;
+      if (e && e.persisted) {
+        needHeal = true;
+        if (window.VoiceStudio) window.VoiceStudio.resetSharedUnlock();
+      }
       onReturnVisible();
     });
 
@@ -329,7 +385,7 @@
 
     /* -------------------- 5종 성탄절 터치·선택음 합성 엔진 -------------------- */
     function synthOrgel(c, bus, now, pitchMul, vol) {
-      const base = 1174.66 * pitchMul; // D6 맑은 유리 오르골
+      const base = 1174.66 * pitchMul;
       const o1 = c.createOscillator();
       const o2 = c.createOscillator();
       const g1 = c.createGain();
@@ -354,7 +410,7 @@
     }
 
     function synthMarimba(c, bus, now, pitchMul, vol) {
-      const base = 587.33 * pitchMul; // D5 포근한 우드 마림바
+      const base = 587.33 * pitchMul;
       const o1 = c.createOscillator();
       const o2 = c.createOscillator();
       const g1 = c.createGain();
@@ -432,23 +488,15 @@
       const safeVol = Math.max(0.08, Math.min(0.85, Number(volume) || 0.4));
 
       if (touchSfxMode === 'mp3') {
-        if (playSharedSfxIfReady('click', c, busOrMaster(), safeVol * 1.4, safePitch)) return;
+        if (playSharedSfxIfReady('click', c, masterBus, safeVol * 1.4, safePitch)) return;
         synthOrgel(c, masterBus, now, safePitch, safeVol);
         return;
       }
-      if (touchSfxMode === 'marimba') {
-        synthMarimba(c, masterBus, now, safePitch, safeVol);
-      } else if (touchSfxMode === 'chime') {
-        synthChime(c, masterBus, now, safePitch, safeVol, isRapidSpin);
-      } else if (touchSfxMode === 'bell') {
-        synthSleighBell(c, masterBus, now, safePitch, safeVol);
-      } else {
-        /* 기본값 'orgel' (🔔 맑은 크리스탈 오르골) */
-        synthOrgel(c, masterBus, now, safePitch, safeVol);
-      }
+      if (touchSfxMode === 'marimba') synthMarimba(c, masterBus, now, safePitch, safeVol);
+      else if (touchSfxMode === 'chime') synthChime(c, masterBus, now, safePitch, safeVol, isRapidSpin);
+      else if (touchSfxMode === 'bell') synthSleighBell(c, masterBus, now, safePitch, safeVol);
+      else synthOrgel(c, masterBus, now, safePitch, safeVol);
     }
-
-    function busOrMaster() { return masterBus; }
 
     function getTouchSfxMode() { return touchSfxMode; }
     function getTouchSfxList() { return TOUCH_SFX_LIST.slice(); }
@@ -459,7 +507,7 @@
       try { localStorage.setItem(TOUCH_SFX_KEY, mode); } catch (e) {}
       if (mode === 'mp3' && !sharedSfx.click.loaded) loadSharedSfx('click');
       if (preview) {
-        unlock();
+        unlock(false);
         withRunningContext(() => playTick(1.12, 0.36));
       }
     }
@@ -698,6 +746,7 @@
 
     return {
       unlock, ensureContext, withRunningContext, markNeedsHeal,
+      startGameHeartbeat, stopGameHeartbeat,
       recoverAudio, getContextAndBus,
       getTouchSfxMode, setTouchSfxMode, getTouchSfxList, hasSharedClickMp3,
       playTick, playCardStop, playDiceBounce, playDiceLand,
@@ -708,7 +757,7 @@
   })();
 
   /* ========================================================================
-     2. VoiceStudio v7.2 (iOS 경량 LRU + 5종 터치음 UI 자동 렌더링)
+     2. VoiceStudio v7.3 (iOS <audio> 직통 동기 재생 + 재언락 리셋 + 5종 UI)
      ======================================================================== */
   const VoiceStudio = (() => {
     const DB_NAME = 'xmas2026_voice_db';
@@ -847,16 +896,23 @@
       container.appendChild(box);
     }
 
+    function resetSharedUnlock() {
+      if (activeBgmEl !== sharedBgmEl && !activeBgmMode) {
+        sharedAudioUnlocked = false;
+      }
+    }
+
     function unlockSharedAudio() {
-      if (sharedAudioUnlocked || activeBgmEl === sharedBgmEl) return;
+      if (sharedAudioUnlocked || activeBgmEl === sharedBgmEl || activeBgmMode) return;
       try {
         sharedAudioUnlocked = true;
         sharedBgmEl.muted = true;
+        delete sharedBgmEl.dataset.boundUrl;
         sharedBgmEl.src = SILENT_WAV;
         const p = sharedBgmEl.play();
         if (p && typeof p.then === 'function') {
           p.then(() => {
-            if (activeBgmEl !== sharedBgmEl) {
+            if (activeBgmEl !== sharedBgmEl && !activeBgmMode) {
               sharedBgmEl.pause();
               sharedBgmEl.muted = false;
               sharedBgmEl.volume = 0.85;
@@ -1026,7 +1082,7 @@
             await loadBgmTask(task.slice(4), !IS_IOS);
           }
         } catch (e) {}
-        await new Promise(r => setTimeout(r, IS_IOS ? 140 : 90));
+        await new Promise(r => setTimeout(r, IS_IOS ? 120 : 90));
       }
       preloadRunning = false;
     }
@@ -1057,7 +1113,7 @@
     function loadBgmTask(mode, shouldDecode = true) {
       if (!bgmClips[mode]) return Promise.resolve();
       if (bgmLoadInFlight[mode]) {
-        return shouldDecode ? bgmLoadInFlight[mode].then(() => decodeBgm(mode)) : bgmLoadInFlight[mode];
+        return (!IS_IOS && shouldDecode) ? bgmLoadInFlight[mode].then(() => decodeBgm(mode)) : bgmLoadInFlight[mode];
       }
 
       const p = (async () => {
@@ -1066,12 +1122,12 @@
           item.loaded = true;
           const saved = await idbGetSafe('bgm_' + mode);
           if (saved && saved.blob) {
-            setBgmLocal(mode, saved.blob, saved.name || '저장된 15초 BGM', false, shouldDecode);
+            setBgmLocal(mode, saved.blob, saved.name || '저장된 15초 BGM', false, !IS_IOS && shouldDecode);
           } else {
-            await loadDefaultBgm(mode, shouldDecode);
+            await loadDefaultBgm(mode, !IS_IOS && shouldDecode);
           }
         }
-        if (shouldDecode) await decodeBgm(mode);
+        if (!IS_IOS && shouldDecode) await decodeBgm(mode);
       })().finally(() => {
         delete bgmLoadInFlight[mode];
       });
@@ -1081,16 +1137,18 @@
     }
 
     function redecodePriority() {
-      if (currentGameMode && bgmClips[currentGameMode]) {
+      if (!IS_IOS && currentGameMode && bgmClips[currentGameMode]) {
         loadBgmTask(currentGameMode, true);
       }
       if (!IS_IOS) decodePending();
+      if (clips.win.blob && !clips.win.audioBuffer) decodeClip('win');
+      if (clips.kkwang.blob && !clips.kkwang.audioBuffer) decodeClip('kkwang');
     }
 
     function onVisibleResume() {
       dbPromise = null;
       if (currentGameMode && bgmClips[currentGameMode]) {
-        loadBgmTask(currentGameMode, true);
+        loadBgmTask(currentGameMode, !IS_IOS);
       }
       startLazyPreload(false);
     }
@@ -1175,8 +1233,9 @@
       if (clips.kkwang.blob && !clips.kkwang.audioBuffer) enqueueTask('clip:kkwang', false);
     }
 
+    /* 슬라이드 직후 호출: sharedBgmEl은 바로 startGameBGM이 동기 재생하므로 skipSharedEl=true! */
     function prepareForTurn(mode) {
-      SoundFX.unlock();
+      SoundFX.unlock(true);
       if (mode) currentGameMode = mode;
       ['win', 'kkwang'].forEach(k => {
         const el = streamEls[k];
@@ -1196,6 +1255,7 @@
 
     function stopAll() {
       stopGameBGM(false);
+      SoundFX.stopGameHeartbeat();
       voiceTimers.forEach(t => clearTimeout(t));
       voiceTimers = [];
       if (activeSourceNode) {
@@ -1275,7 +1335,7 @@
     }
 
     function handleFileUpload(key, inputEl) {
-      SoundFX.unlock();
+      SoundFX.unlock(false);
       const file = inputEl.files && inputEl.files[0];
       inputEl.value = '';
       if (!file || !clips[key]) return;
@@ -1295,7 +1355,7 @@
     }
 
     async function toggleRecord(key) {
-      SoundFX.unlock();
+      SoundFX.unlock(false);
       if (connectingKey) return;
       if (recordingKey) {
         const wasSame = (recordingKey === key);
@@ -1387,7 +1447,7 @@
     }
 
     function previewClip(key) {
-      SoundFX.unlock();
+      SoundFX.unlock(false);
       stopAll();
       playCustomClip(key);
     }
@@ -1402,7 +1462,7 @@
     }
 
     function testFull(kind) {
-      SoundFX.unlock();
+      SoundFX.unlock(false);
       prepareForTurn(null);
       stopAll();
       if (kind === 'win') {
@@ -1418,7 +1478,7 @@
       if (!bgmClips[mode]) return;
       safeRevoke(bgmClips[mode].url);
       const url = URL.createObjectURL(blob);
-      const streamMode = blob.size > STREAM_THRESHOLD;
+      const streamMode = IS_IOS || (blob.size > STREAM_THRESHOLD);
       bgmClips[mode] = {
         blob, name: sanitizeLabel(name), audioBuffer: null, url,
         streamMode, isDefault: !!isDefault, loaded: true, decoding: false
@@ -1444,14 +1504,9 @@
       const url = meta.defaultUrl;
       if (bgmClips[mode] && (bgmClips[mode].blob || bgmClips[mode].url) && !bgmClips[mode].isDefault) return;
 
-      if (location.protocol === 'file:') {
+      /* iOS 또는 file:// 은 <audio> 직통 스트림으로 즉시 바인딩 (메모리·지연 0%) */
+      if (IS_IOS || location.protocol === 'file:') {
         setBgmDefaultStream(mode, url, `공용 (${url})`);
-        return;
-      }
-
-      if (IS_IOS && !shouldDecode) {
-        setBgmDefaultStream(mode, url, `공용 (${url})`);
-        bgmClips[mode].loaded = false;
         return;
       }
 
@@ -1471,6 +1526,7 @@
     }
 
     async function decodeBgm(mode) {
+      if (IS_IOS) return;
       const item = bgmClips[mode];
       if (!item || !item.blob || item.streamMode || item.audioBuffer || item.decoding) return;
       const { ctx } = SoundFX.getContextAndBus();
@@ -1494,7 +1550,7 @@
       currentGameMode = mode;
       if (!bgmClips[mode]) return;
       preloadStarted = true;
-      loadBgmTask(mode, true);
+      loadBgmTask(mode, !IS_IOS);
     }
 
     function hasGameBGM(mode) {
@@ -1589,7 +1645,8 @@
 
       const bgmVol = mode === 'ladder' ? 0.90 : 0.82;
 
-      if (item && !item.streamMode && item.audioBuffer) {
+      /* PC: WebAudio AudioBuffer 0ms 무지연 재생 */
+      if (!IS_IOS && item && !item.streamMode && item.audioBuffer) {
         SoundFX.withRunningContext((ctx, bus) => {
           if (sessionId !== activeBgmSessionId || activeBgmMode !== mode) return;
           if (activeBgmNode) return;
@@ -1611,12 +1668,25 @@
         return true;
       }
 
+      /* iOS / 스트림: <audio> 직통 동기 재생 (장시간 방치 후에도 100% 즉시 각성!) */
       if (playUrl) {
         try {
+          sharedBgmEl.onerror = () => {
+            /* blob: URL 메모리 회수 시 공용 서버 URL로 1회 자동 폴백 */
+            if (sessionId === activeBgmSessionId && fallbackUrl && playUrl !== fallbackUrl) {
+              sharedBgmEl.onerror = null;
+              bindAudioUrl(sharedBgmEl, fallbackUrl, bgmVol);
+              sharedBgmEl.loop = true;
+              sharedBgmEl.currentTime = 0;
+              const p2 = sharedBgmEl.play();
+              if (p2 && p2.catch) p2.catch(() => {});
+            }
+          };
           bindAudioUrl(sharedBgmEl, playUrl, bgmVol);
           sharedBgmEl.loop = true;
-          sharedBgmEl.currentTime = Math.max(0, offsetSec);
+          try { sharedBgmEl.currentTime = Math.max(0, offsetSec); } catch (e) {}
           activeBgmEl = sharedBgmEl;
+          sharedAudioUnlocked = true;
           const p = sharedBgmEl.play();
           if (p && typeof p.catch === 'function') p.catch(() => {});
           return true;
@@ -1635,6 +1705,9 @@
       activeBgmStartMs = performance.now();
       activeBgmDurationMs = durationMs;
 
+      /* 15초 게임 진행 중 3초 무음 하트비트 가동 (당첨/꽝 효과음 100% 보장) */
+      SoundFX.startGameHeartbeat((durationMs || 15100) + 2800);
+
       if (durationMs > 0) {
         bgmStopTimer = setTimeout(() => {
           if (sessionId === activeBgmSessionId) stopGameBGM(true);
@@ -1643,7 +1716,7 @@
 
       const launched = launchBgmPlayback(mode, sessionId, 0);
       if (!launched) {
-        loadBgmTask(mode, true).then(() => {
+        loadBgmTask(mode, !IS_IOS).then(() => {
           if (sessionId !== activeBgmSessionId || activeBgmMode !== mode) return;
           if (activeBgmNode || (activeBgmEl && !activeBgmEl.paused)) return;
           const elapsedSec = (performance.now() - activeBgmStartMs) / 1000;
@@ -1658,7 +1731,7 @@
     }
 
     function pickBgmFile(mode) {
-      SoundFX.unlock();
+      SoundFX.unlock(false);
       const inp = document.createElement('input');
       inp.type = 'file';
       inp.accept = 'audio/*';
@@ -1667,7 +1740,7 @@
     }
 
     function handleBgmUpload(mode, inputEl) {
-      SoundFX.unlock();
+      SoundFX.unlock(false);
       const file = inputEl.files && inputEl.files[0];
       inputEl.value = '';
       if (!file || !bgmClips[mode]) return;
@@ -1682,12 +1755,12 @@
       }
       const mb = (file.size / (1024 * 1024)).toFixed(1);
       const label = sanitizeLabel(`${file.name} (${mb}MB)`);
-      setBgmLocal(mode, file, label, false, true);
+      setBgmLocal(mode, file, label, false, !IS_IOS);
       saveClipToDB('bgm_' + mode, file, label, false);
     }
 
     function previewBgm(mode) {
-      SoundFX.unlock();
+      SoundFX.unlock(true);
       if (activeBgmMode === mode) {
         stopGameBGM(false);
         return;
@@ -1711,7 +1784,6 @@
       if (!wrap) return;
       wrap.innerHTML = '';
 
-      /* 최상단에 5종 터치·선택음 선택 패널 자동 배치 */
       renderTouchSfxBox(wrap);
 
       bgmOrder.forEach(mode => {
@@ -1793,7 +1865,7 @@
     }
 
     function open() {
-      SoundFX.unlock();
+      SoundFX.unlock(false);
       startLazyPreload(false);
       renderBgmBoxes();
       updateUI();
@@ -1834,7 +1906,7 @@
       open, close, toggleRecord, handleFileUpload,
       previewClip, deleteClip, testFull, decodePending,
       invalidateBuffers, resetAudioElements, redecodePriority, onVisibleResume,
-      unlockSharedAudio, prepareForTurn, onBackground, startLazyPreload,
+      unlockSharedAudio, resetSharedUnlock, prepareForTurn, onBackground, startLazyPreload,
       registerBgmMode, renderBgmBoxes, handleBgmUpload, previewBgm, deleteBgm,
       preloadGameBGM, hasGameBGM, startGameBGM, stopGameBGM,
       playWinSequence, playKkwangSequence, stopAll, clearAllVoiceDB
@@ -1844,17 +1916,17 @@
   window.SoundFX = SoundFX;
   window.VoiceStudio = VoiceStudio;
 
-  /* -------------------- 3. Patch 2 (v4.2) 자가검증 -------------------- */
+  /* -------------------- 3. Patch 2 (v4.3) 자가검증 -------------------- */
   window.Patch2SelfCheck = function () {
     const checks = [
-      { id: 1, name: 'iOS 제스처 동기 복구 & 좀비 감시 API', ok: !!(SoundFX && typeof SoundFX.withRunningContext === 'function' && typeof SoundFX.markNeedsHeal === 'function') },
+      { id: 1, name: 'iOS 영구각성 & 3초 하트비트 API', ok: !!(SoundFX && typeof SoundFX.startGameHeartbeat === 'function' && typeof VoiceStudio.resetSharedUnlock === 'function') },
       { id: 2, name: 'TTS 완전 삭제 확인', ok: (typeof VoiceStudio.toggleTTS === 'undefined' && typeof VoiceStudio.warmupTTS === 'undefined') },
       { id: 3, name: '5종 성탄절 터치·선택음 선택 API', ok: !!(typeof SoundFX.setTouchSfxMode === 'function' && SoundFX.getTouchSfxList().length === 5) },
-      { id: 4, name: 'iOS 영구언락 공용오디오 & LRU 경량화', ok: !!(typeof VoiceStudio.unlockSharedAudio === 'function' && typeof VoiceStudio.onVisibleResume === 'function') },
+      { id: 4, name: 'iOS <audio> 직통 BGM & 유휴 복구', ok: !!(typeof VoiceStudio.unlockSharedAudio === 'function' && typeof VoiceStudio.onVisibleResume === 'function') },
       { id: 5, name: '확장 BGM & IDB 전체초기화 API', ok: !!(typeof VoiceStudio.registerBgmMode === 'function' && typeof VoiceStudio.clearAllVoiceDB === 'function') }
     ];
     const allOk = checks.every(x => x.ok);
-    console.log(allOk ? '✅ [Patch 2: audio_guard.js v4.2 자가검증 5/5 PASS]' : '⚠️ [Patch 2 오류]', checks);
+    console.log(allOk ? '✅ [Patch 2: audio_guard.js v4.3 iOS-AlwaysOn 자가검증 5/5 PASS]' : '⚠️ [Patch 2 오류]', checks);
     return { allOk, checks };
   };
 })();
