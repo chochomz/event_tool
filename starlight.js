@@ -28,15 +28,15 @@
     if (!target || target.type === 'kkwang') {
       return Array.from({ length: TOTAL_STARS }, (_, i) => ({ kind: 'icon', icon: icons[i % icons.length], val: 0 }));
     }
-    const num = Math.max(1, Math.min(30, Number(target.number) || 1));
-    let count = num <= 3 ? num : (num <= 8 ? 3 + randInt(2) : (num <= 18 ? 4 + randInt(3) : 6 + randInt(2)));
-    count = Math.max(1, Math.min(num, Math.min(8, count)));
+    const num = Math.max(1, Math.min(60, Number(target.number) || 1));
+    let count = num <= 3 ? num : (num <= 10 ? 3 + randInt(2) : (num <= 28 ? 5 + randInt(2) : 7 + randInt(3)));
+    count = Math.max(1, Math.min(num, Math.min(9, count)));
 
     const vals = new Array(count).fill(1);
     let rem = num - count;
     while (rem > 0) {
       const i = randInt(count);
-      if (vals[i] < 6) { vals[i]++; rem--; }
+      if (vals[i] < 9) { vals[i]++; rem--; }
     }
     const shuffledVals = shuffle(vals);
 
@@ -402,7 +402,7 @@
 
   window.PatchStarlightSelfCheck = function () {
     let mathOk = true;
-    for (let n = 1; n <= 30; n++) {
+    for (let n = 1; n <= 60; n++) {
       const arr = buildNodePayloads({ type: 'gift', number: n });
       const sum = arr.reduce((a, b) => a + (b.val || 0), 0);
       if (arr.length !== TOTAL_STARS || sum !== n) { mathOk = false; break; }

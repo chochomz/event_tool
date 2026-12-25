@@ -584,7 +584,7 @@ window.LadderSledFX = LadderSledFX;
     /* 전체보기에서도 또렷하게 보이도록 사다리 선 두께 및 시인성 강화 */
     ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(186, 230, 253, 0.90)';
-    ctx.lineWidth = 11;
+    ctx.lineWidth = ld.numCols > 24 ? 7.5 : 11;
     for (let c = 0; c < ld.numCols; c++) {
       ctx.beginPath();
       ctx.moveTo(xOf(c), ld.topY);

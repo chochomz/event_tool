@@ -202,16 +202,24 @@
     rings.push({ x, y, r: 8, maxR, color, alpha: 0.95 });
   }
 
-  function buildLayout() {
-    const slots = (typeof state !== 'undefined' && Array.isArray(state.slots)) ? state.slots : [];
-    const total = slots.length;
-    const laneW = 30;
-    const playLeft = 10;
-    const playRight = viewW - laneW - 12;
-    const playW = playRight - playLeft;
-    const topY = 38;
-    const pocketRows = total <= 7 ? 1 : (total <= 14 ? 2 : (total <= 24 ? 3 : 4));
-    const pocketRowH = pocketRows <= 2 ? 42 : (pocketRows === 3 ? 34 : 29);
+  function buildLayout(forceTargetIdx = -1) {
+    const allSlots = (typeof state !== 'undefined' && Array.isArray(state.slots)) ? state.slots : [];
+    let pickIndices = allSlots.map((_, idx) => idx);
+    if (pickIndices.length > 20) {
+      const active = pickIndices.filter(i => allSlots[i].type === 'kkwang' || !allSlots[i].won);
+      const base = active.length >= 12 ? active : pickIndices;
+      const shuf = window.SecureUtil ? window.SecureUtil.shuffle(base) : base.slice().sort(() => Math.random() - 0.5);
+      if (forceTargetIdx >= 0) {
+        const rest = shuf.filter(i => i !== forceTargetIdx).slice(0, 19);
+        pickIndices = [forceTargetIdx].concat(rest).sort((a, b) => a - b);
+      } else {
+        pickIndices = shuf.slice(0, 20).sort((a, b) => a - b);
+      }
+    }
+    const total = pickIndices.length;
+    const laneW = 30, playLeft = 10, playRight = viewW - laneW - 12, playW = playRight - playLeft, topY = 38;
+    const pocketRows = total <= 7 ? 1 : (total <= 14 ? 2 : 3);
+    const pocketRowH = pocketRows <= 2 ? 42 : 34;
     const pocketAreaH = pocketRows * pocketRowH + 10;
     const pocketTopY = viewH - pocketAreaH - 6;
     const flipperY = pocketTopY - 22;
@@ -227,29 +235,22 @@
       { x: cx, y: bY2, r: bR * 1.08, hit: 0, pal: BUMPER_PALETTE[2], pts: 200 }
     ];
     pegs = [];
-    const pegTop = bY2 + bR + 22;
-    const pegBot = flipperY - 26;
-    const pegRowCnt = pegBot - pegTop > 72 ? 3 : 2;
+    const pegTop = bY2 + bR + 22, pegBot = flipperY - 26, pegRowCnt = pegBot - pegTop > 72 ? 3 : 2;
     for (let row = 0; row < pegRowCnt; row++) {
       const cols = row % 2 === 0 ? 5 : 4;
       const py = pegTop + (pegRowCnt > 1 ? (row / (pegRowCnt - 1)) * (pegBot - pegTop) : (pegBot - pegTop) * 0.5);
       const stepX = (playW - 36) / Math.max(1, cols - 1);
       const startX = playLeft + 18 + (row % 2 === 1 ? stepX * 0.14 : 0);
       const realStep = row % 2 === 1 ? (playW - 36 - stepX * 0.28) / Math.max(1, cols - 1) : stepX;
-      for (let col = 0; col < cols; col++) {
-        pegs.push({ x: startX + col * realStep, y: py, r: 4.8, hit: 0 });
-      }
+      for (let col = 0; col < cols; col++) pegs.push({ x: startX + col * realStep, y: py, r: 4.8, hit: 0 });
     }
     pockets = [];
     if (total > 0) {
-      const cols = Math.ceil(total / pocketRows);
-      const cellW = (playW - 8) / cols;
+      const cols = Math.ceil(total / pocketRows), cellW = (playW - 8) / cols;
       for (let i = 0; i < total; i++) {
-        const r = Math.floor(i / cols);
-        const c = i % cols;
-        const px = playLeft + 4 + c * cellW;
-        const py = pocketTopY + 4 + r * pocketRowH;
-        pockets.push({ slotIdx: i, slot: slots[i], x: px + 2, y: py + 2, w: cellW - 4, h: pocketRowH - 4, cx: px + cellW * 0.5, cy: py + pocketRowH * 0.5, hit: 0, wonGlow: 0 });
+        const sIdx = pickIndices[i], r = Math.floor(i / cols), c = i % cols;
+        const px = playLeft + 4 + c * cellW, py = pocketTopY + 4 + r * pocketRowH;
+        pockets.push({ slotIdx: sIdx, slot: allSlots[sIdx], x: px + 2, y: py + 2, w: cellW - 4, h: pocketRowH - 4, cx: px + cellW * 0.5, cy: py + pocketRowH * 0.5, hit: 0, wonGlow: 0 });
       }
     }
     ball = { x: board.laneX, y: viewH - 54, vx: 0, vy: 0, r: 9.5, phase: 'ready' };
@@ -466,14 +467,14 @@
     if (!candidates.length || getRemainingGifts().length === 0) return;
     stopPinballGame();
     resizeCanvas();
-    buildLayout();
+    const targetSlotIdx = candidates[randInt(candidates.length)];
+    buildLayout(targetSlotIdx);
     isBusy = true;
     const backBtn = document.getElementById('pinballBackBtn');
     if (backBtn) backBtn.disabled = true;
     if (window.VoiceStudio && typeof window.VoiceStudio.startGameBGM === 'function') {
       window.VoiceStudio.startGameBGM('pinball', 15200);
     }
-    const targetSlotIdx = candidates[randInt(candidates.length)];
     const targetPocket = pockets.find(p => p.slotIdx === targetSlotIdx) || pockets[0];
     const launchPower = Math.max(0.45, Math.min(1.5, Number(power) || Math.max(0.55, chargeRatio * 1.35)));
     chargeRatio = 0;

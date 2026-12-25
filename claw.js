@@ -129,18 +129,21 @@
   function buildPile(forceTopSlotIdx = -1) {
     const m = getLayoutMetrics();
     const eligible = typeof getEligibleIndices === 'function' ? getEligibleIndices() : [];
-    const shuffled = shuffle(eligible);
+    let shuffled = shuffle(eligible);
+    if (shuffled.length > 18) {
+      if (forceTopSlotIdx >= 0) {
+        const others = shuffled.filter(i => i !== forceTopSlotIdx).slice(0, 17);
+        shuffled = shuffle(others);
+        shuffled.push(forceTopSlotIdx);
+      } else {
+        shuffled = shuffled.slice(0, 18);
+      }
+    } else if (forceTopSlotIdx >= 0) {
+      const pos = shuffled.indexOf(forceTopSlotIdx);
+      if (pos >= 0) { shuffled.splice(pos, 1); shuffled.push(forceTopSlotIdx); }
+    }
     const total = shuffled.length;
     if (!total) { pileItems = []; return; }
-
-    /* 목표 박스가 있으면 맨 윗줄(마지막 렌더/집기 쉬움)로 올려 자연스럽게 집도록 구성 */
-    if (forceTopSlotIdx >= 0) {
-      const pos = shuffled.indexOf(forceTopSlotIdx);
-      if (pos >= 0) {
-        shuffled.splice(pos, 1);
-        shuffled.push(forceTopSlotIdx);
-      }
-    }
 
     const areaW = Math.max(120, m.playRight - m.playLeft);
     const cols = Math.max(3, Math.min(5, Math.ceil(total / 3)));

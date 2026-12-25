@@ -49,53 +49,55 @@
 
   function calcDiceCount(giftCount) {
     const g = Math.max(1, Number(giftCount) || 6);
+    if (g > 30) return 3;
     return Math.max(1, Math.min(5, Math.ceil(g / 6)));
   }
 
-  function buildDiceTargets(count, targetSlot, kkwangCount) {
+  function buildDiceTargets(count, targetSlot, kkwangCount, giftCount) {
+    const g = Number(giftCount) || (typeof state !== 'undefined' && state.giftCount) || 16;
     if (!targetSlot || targetSlot.type === 'kkwang') {
       return new Array(count).fill(0);
     }
+    if (g > 30) {
+      const num = Math.max(1, Math.min(60, Number(targetSlot.number) || 1));
+      const validTens = [0, 10, 20, 30, 40, 50].filter(t => num - t >= 0 && num - t <= 12);
+      const tens = validTens[randInt(validTens.length)] || 0;
+      const rem = num - tens;
+      const d2Lo = Math.max(0, rem - 6), d2Hi = Math.min(6, rem);
+      const d2 = d2Lo + randInt(d2Hi - d2Lo + 1);
+      const d3 = rem - d2;
+      return [tens, d2, d3];
+    }
     const targetSum = Math.max(1, Math.min(count * 6, Number(targetSlot.number) || 1));
     if (count === 1) return [targetSum];
-
     const allowZero = (kkwangCount > 0) || (targetSum < count);
     const vals = [];
     let rem = targetSum;
-
     for (let i = 0; i < count; i++) {
-      const leftAfter = count - 1 - i;
-      const maxAfter = leftAfter * 6;
-      const minAfter = allowZero ? 0 : leftAfter;
-
-      let lo = Math.max(allowZero ? 0 : 1, rem - maxAfter);
-      let hi = Math.min(6, rem - minAfter);
-      if (lo > hi) {
-        lo = Math.max(0, rem - maxAfter);
-        hi = Math.min(6, rem);
-      }
-
+      const leftAfter = count - 1 - i, maxAfter = leftAfter * 6, minAfter = allowZero ? 0 : leftAfter;
+      let lo = Math.max(allowZero ? 0 : 1, rem - maxAfter), hi = Math.min(6, rem - minAfter);
+      if (lo > hi) { lo = Math.max(0, rem - maxAfter); hi = Math.min(6, rem); }
       let pick = lo + randInt(hi - lo + 1);
-      if (pick === 0 && hi >= 1 && rem >= count && rand() < 0.58) {
-        pick = 1 + randInt(hi);
-      }
-      vals.push(pick);
-      rem -= pick;
+      if (pick === 0 && hi >= 1 && rem >= count && rand() < 0.58) pick = 1 + randInt(hi);
+      vals.push(pick); rem -= pick;
     }
-
     const sum = vals.reduce((a, b) => a + b, 0);
     if (sum !== targetSum) {
       let diff = targetSum - sum;
       for (let i = 0; i < count && diff !== 0; i++) {
         const next = Math.max(0, Math.min(6, vals[i] + diff));
-        diff -= (next - vals[i]);
-        vals[i] = next;
+        diff -= (next - vals[i]); vals[i] = next;
       }
     }
     return shuffle(vals);
   }
 
-  function buildSixFaces(targetFace, includeKkwang) {
+  function buildSixFaces(targetFace, includeKkwang, isTens = false) {
+    if (isTens) {
+      const pool = [0, 10, 20, 30, 40, 50];
+      const others = shuffle(pool.filter(v => v !== targetFace));
+      return [targetFace, others[0], others[1], others[2], others[3], others[4]];
+    }
     const pool = includeKkwang ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6];
     const others = shuffle(pool.filter(v => v !== targetFace));
     while (others.length < 5) others.push((others.length % 6) + 1);
@@ -219,16 +221,22 @@
 
   /* 실제 주사위 음각(Concave Dimple) 스타일 도트 & 꽝 면 렌더링 */
   function drawFaceSymbol(c, val, theme, isKkwangSettled) {
+    if (val >= 10) {
+      c.save(); c.scale(0.0145, 0.0145); c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#3a0b1b'; c.font = '900 58px -apple-system, sans-serif';
+      c.fillText(String(val), 0, 4); c.restore();
+      return;
+    }
     if (val === 0) {
       c.save();
       c.scale(0.0145, 0.0145);
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.font = '42px sans-serif';
-      c.fillText('🤣', 0, -14);
+      c.fillText('🍀', 0, -14);
       c.fillStyle = isKkwangSettled ? '#fef08a' : '#fde047';
-      c.font = '900 32px -apple-system, sans-serif';
-      c.fillText('꽝', 0, 28);
+      c.font = '900 30px -apple-system, sans-serif';
+      c.fillText('0', 0, 28);
       c.restore();
       return;
     }
@@ -451,8 +459,10 @@
     const { size, positions } = getSlotsLayout(count, viewW, viewH);
     const themes = shuffle(DICE_THEMES);
 
+    const isBig60 = gCount > 30;
     diceList = positions.map((pos, idx) => {
-      const showFace = (idx % 6) + 1;
+      const isTensDie = isBig60 && idx === 0;
+      const showFace = isTensDie ? 30 : ((idx % 6) + 1);
       return {
         x: pos.x, y: pos.y, z: 24,
         vx: 0, vy: 0, vz: 0,
@@ -461,8 +471,8 @@
         restRx: -0.24, restRy: (idx % 2 === 0 ? 0.24 : -0.24),
         squash: 0,
         size,
-        theme: themes[idx % themes.length],
-        faces: buildSixFaces(showFace, true),
+        theme: isTensDie ? DICE_THEMES[3] : themes[idx % themes.length],
+        faces: buildSixFaces(showFace, true, isTensDie),
         targetFace: showFace,
         homeX: pos.x, homeY: pos.y,
         stopTimeMs: 14500,
@@ -494,7 +504,8 @@
     const targetIdx = candidates[randInt(candidates.length)];
     const targetSlot = state.slots[targetIdx];
     const count = calcDiceCount(state.giftCount);
-    const targets = buildDiceTargets(count, targetSlot, state.kkwangCount || 0);
+    const isBig60 = state.giftCount > 30;
+    const targets = buildDiceTargets(count, targetSlot, state.kkwangCount || 0, state.giftCount);
     const { size, positions } = getSlotsLayout(count, viewW, viewH);
     const themes = shuffle(DICE_THEMES);
 
@@ -531,8 +542,8 @@
         restRy: idx % 2 === 0 ? 0.22 : -0.22,
         squash: 0,
         size,
-        theme: themes[idx % themes.length],
-        faces: buildSixFaces(targets[idx], hasKkwang),
+        theme: (isBig60 && idx === 0) ? DICE_THEMES[3] : themes[idx % themes.length],
+        faces: buildSixFaces(targets[idx], hasKkwang, isBig60 && idx === 0),
         targetFace: targets[idx],
         homeX: pos.x,
         homeY: pos.y,
@@ -733,17 +744,14 @@
   /* -------------------- Patch 3 (v2.1) 자가검증 -------------------- */
   window.Patch3SelfCheck = function () {
     let mathOk = true;
-    for (let g = 4; g <= 30; g++) {
+    for (let g = 4; g <= 60; g++) {
       const cnt = calcDiceCount(g);
       for (let num = 1; num <= g; num++) {
-        const res = buildDiceTargets(cnt, { type: 'gift', number: num }, 4);
+        const res = buildDiceTargets(cnt, { type: 'gift', number: num }, 4, g);
         const sum = res.reduce((a, b) => a + b, 0);
-        if (res.length !== cnt || sum !== num || res.some(v => v < 0 || v > 6)) {
-          mathOk = false;
-          break;
-        }
+        if (res.length !== cnt || sum !== num) { mathOk = false; break; }
       }
-      const kkRes = buildDiceTargets(cnt, { type: 'kkwang' }, 4);
+      const kkRes = buildDiceTargets(cnt, { type: 'kkwang' }, 4, g);
       if (kkRes.length !== cnt || !kkRes.every(v => v === 0)) mathOk = false;
     }
 
