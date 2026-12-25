@@ -159,8 +159,13 @@ const LadderSledFX = (() => {
 
   /* -------------------- 2. 눈썰매 뒤 눈가루 파티클 -------------------- */
   let snowParticles = [];
+  const KID_RIDERS = ['👧', '👦', '🧒'];
+  let currentRider = '🧒';
 
-  function clearSnow() { snowParticles = []; }
+  function clearSnow() {
+    snowParticles = [];
+    currentRider = KID_RIDERS[Math.floor(Math.random() * KID_RIDERS.length)];
+  }
 
   function spawnSnow(x, y, dirX, dirY) {
     if (snowParticles.length > 38) snowParticles.shift();
@@ -232,7 +237,7 @@ const LadderSledFX = (() => {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '38px sans-serif';
-    ctx.fillText('🎅', 8, -18);
+    ctx.fillText(currentRider, 8, -18);
 
     ctx.fillStyle = '#dc2626';
     ctx.strokeStyle = '#ffd54f';

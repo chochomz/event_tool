@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  const DRIVERS = ['🎅', '🦌', '⛄', '🐧', '🧝', '🐻'];
+  const DRIVERS = ['🧒', '🦌', '⛄', '🐧', '🧝', '🐻'];
   const LANE_COLORS = ['#be123c', '#047857', '#1d4ed8', '#b45309', '#7e22ce', '#0f766e'];
 
   const rand = () => (window.SecureUtil ? window.SecureUtil.random() : Math.random());

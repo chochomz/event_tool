@@ -702,7 +702,7 @@
 <!-- ==================== 1. 초기 설정 화면 ==================== -->
 <section id="screen-setup" class="screen active">
   <div class="setup-card">
-    <div class="setup-icon">🎄🎁🎅</div>
+    <div class="setup-icon">🎄🎁👧👦</div>
     <h1 class="event-title">26년도 성탄절 가족 나눔</h1>
     <div class="setup-quick-bar">
       <button id="setupHomeAddBtn" class="quick-action-btn home-add-btn" onclick="HomeAddGuide.open()">
@@ -793,7 +793,7 @@
   </div>
   <div class="swipe-area">
     <div class="swipe-track" id="rouletteSwipe">
-      <div class="swipe-knob" id="rouletteKnob">🎅</div>
+      <div class="swipe-knob" id="rouletteKnob">🧒</div>
       <div class="swipe-hint">👉 힘껏 밀어 룰렛 돌리기! 👉</div>
     </div>
   </div>
@@ -1882,7 +1882,7 @@ GameRegistry.register({
   themeClass: 'ladder-choice', screenId: 'screen-ladder',
   backBtnId: 'ladderBackBtn', statusId: 'ladderStatus',
   swipeId: 'ladderSwipe', knobId: 'ladderKnob',
-  iconSVG: `<svg viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="20" fill="#0f172a" stroke="#ffd54f" stroke-width="4"/><g stroke="#93c5fd" stroke-width="4.5" stroke-linecap="round"><line x1="24" y1="22" x2="24" y2="92"/><line x1="48" y1="22" x2="48" y2="92"/><line x1="72" y1="22" x2="72" y2="92"/><line x1="96" y1="22" x2="96" y2="92"/></g><polyline points="24,22 24,38 48,38 48,58 72,58 72,76 96,76 96,92" fill="none" stroke="#ffd54f" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><text x="24" y="18" font-size="16" text-anchor="middle">🎅</text><text x="96" y="106" font-size="20" text-anchor="middle">🎁</text></svg>`,
+  iconSVG: `<svg viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="20" fill="#0f172a" stroke="#ffd54f" stroke-width="4"/><g stroke="#93c5fd" stroke-width="4.5" stroke-linecap="round"><line x1="24" y1="22" x2="24" y2="92"/><line x1="48" y1="22" x2="48" y2="92"/><line x1="72" y1="22" x2="72" y2="92"/><line x1="96" y1="22" x2="96" y2="92"/></g><polyline points="24,22 24,38 48,38 48,58 72,58 72,76 96,76 96,92" fill="none" stroke="#ffd54f" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><text x="24" y="18" font-size="16" text-anchor="middle">🧒</text><text x="96" y="106" font-size="20" text-anchor="middle">🎁</text></svg>`,
   onOpen: () => {
     document.getElementById('ladderZoomBadge').classList.remove('show');
     requestAnimationFrame(() => { if (typeof prepareLadderScreen === 'function') prepareLadderScreen(); });
@@ -1917,7 +1917,7 @@ GameRegistry.register({
   backBtnId: 'raceBackBtn', statusId: 'raceStatus',
   swipeId: 'raceSwipe', knobId: 'raceKnob',
   bgm: { id: 'race', title: '🏁 6. 경주 BGM (15초)', defaultUrl: 'audio/bgm_c6.mp3', fallbackDesc: '기본 경주음 사용 중' },
-  iconSVG: `<svg viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="20" fill="#431407" stroke="#ffd54f" stroke-width="4"/><line x1="14" y1="45" x2="106" y2="45" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="6,6"/><line x1="14" y1="78" x2="106" y2="78" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="6,6"/><rect x="94" y="16" width="10" height="88" fill="#fff" opacity="0.85"/><text x="36" y="34" font-size="22">🛷</text><text x="64" y="67" font-size="24">⚡</text><text x="48" y="100" font-size="22">🎅</text><text x="90" y="30" font-size="18">🏁</text></svg>`,
+  iconSVG: `<svg viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="20" fill="#431407" stroke="#ffd54f" stroke-width="4"/><line x1="14" y1="45" x2="106" y2="45" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="6,6"/><line x1="14" y1="78" x2="106" y2="78" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="6,6"/><rect x="94" y="16" width="10" height="88" fill="#fff" opacity="0.85"/><text x="36" y="34" font-size="22">🛷</text><text x="64" y="67" font-size="24">⚡</text><text x="48" y="100" font-size="22">👧</text><text x="90" y="30" font-size="18">🏁</text></svg>`,
   onOpen: () => requestAnimationFrame(() => { if (typeof prepareRaceScreen === 'function') prepareRaceScreen(); }),
   onStop: () => { if (typeof stopRaceGame === 'function') stopRaceGame(); }
 });
