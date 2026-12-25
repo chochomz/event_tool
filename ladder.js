@@ -756,8 +756,8 @@ window.LadderSledFX = LadderSledFX;
     miniMapOpacity = 0.94;
 
     const overviewCam = getOverviewCam(ld);
-    const zoomCols = Math.min(ld.numCols, 3.0);
-    const zoomScale = viewW / (zoomCols * ld.colW);
+    const zoomCols = Math.min(ld.numCols, 6.0);
+    const zoomScale = Math.max(overviewCam.scale * 1.15, viewW / (zoomCols * ld.colW));
 
     const zoomIntroMs = 950;
     const climbMs = 14100;

@@ -443,206 +443,187 @@
     buildPile(targetSlotIdx);
 
     const targetItemIdx = pileItems.findIndex(p => p.slotIdx === targetSlotIdx);
-    const otherIndices = pileItems.map((_, idx) => idx).filter(idx => idx !== targetItemIdx);
-    const useFake = otherIndices.length > 0 && rand() < 0.65;
-    const fakeItemIdx = useFake ? otherIndices[randInt(otherIndices.length)] : -1;
+    const otherIndices = shuffle(pileItems.map((_, idx) => idx).filter(idx => idx !== targetItemIdx));
+    const rPick = rand();
+    let scenario = 'direct';
+    if (otherIndices.length >= 2 && rPick < 0.26) scenario = 'fake2';
+    else if (otherIndices.length >= 1 && rPick < 0.54) scenario = 'fake1';
+    else if (rPick < 0.78) scenario = 'teeter';
 
+    const fake1Idx = otherIndices.length >= 1 ? otherIndices[0] : -1;
+    const fake2Idx = otherIndices.length >= 2 ? otherIndices[1] : fake1Idx;
     const m = getLayoutMetrics();
     const topRestY = m.railY + 28;
     const chuteDropX = m.chuteX + m.chuteW * 0.5;
     const targetItem = pileItems[targetItemIdx];
-    const fakeItem = fakeItemIdx >= 0 ? pileItems[fakeItemIdx] : null;
+    const fake1 = fake1Idx >= 0 ? pileItems[fake1Idx] : null;
+    const fake2 = fake2Idx >= 0 ? pileItems[fake2Idx] : null;
 
     const startTime = performance.now();
     const startX = clawState.x;
-    let fakeGrabPlayed = false;
-    let fakeDropPlayed = false;
-    let realGrabPlayed = false;
-    let goalPlayed = false;
-    let lastHeartMs = 0;
-    let lastTickMs = 0;
-
+    let f1Grab = false, f1Drop = false, f2Grab = false, f2Drop = false, realGrabPlayed = false, goalPlayed = false;
+    let lastHeartMs = 0, lastTickMs = 0;
     clawState.grabbedIdx = -1;
     clawState.chuteFlash = 0;
 
+    function dropToChute() {
+      clawState.x = chuteDropX; clawState.y = topRestY; clawState.swing *= 0.85;
+      clawState.open = Math.min(0.95, clawState.open + 0.12);
+      if (!goalPlayed) {
+        goalPlayed = true; clawState.grabbedIdx = -1; clawState.chuteFlash = 1.0;
+        targetItem.x = chuteDropX; targetItem.y = topRestY + 34; targetItem.rot = 0;
+        targetItem.vy = 2; targetItem.inChute = true; targetItem.falling = true;
+        playClawSFX('goal');
+        setBadge(targetItem.slot.type === 'kkwang' ? '🍀 아슬아슬 행운 캡슐 골인!' : '🎉 ' + targetItem.slot.number + '번 선물 뽑기 성공!', true);
+      }
+    }
+
     function animate(now) {
       const elapsed = now - startTime;
-
-      /* 떨어지는 훼이크/골인 아이템 중력 물리 */
-      pileItems.forEach((it, idx) => {
+      pileItems.forEach(it => {
         if (it.falling) {
-          it.vy += 0.62;
-          it.y += it.vy;
+          it.vy += 0.62; it.y += it.vy;
           if (it.inChute) {
             const bottomChute = m.floorY - it.size * 0.48;
             if (it.y >= bottomChute) { it.y = bottomChute; it.vy = 0; it.falling = false; }
           } else if (it.y >= it.homeY) {
-            it.y = it.homeY;
-            it.vy = 0;
-            it.falling = false;
+            it.y = it.homeY; it.vy = 0; it.falling = false;
             if (window.SoundFX) window.SoundFX.playDiceBounce(0.6);
           }
         }
       });
-
       if (clawState.chuteFlash > 0) clawState.chuteFlash = Math.max(0, clawState.chuteFlash - 0.035);
 
-      if (useFake && fakeItem) {
-        /* ===== 시나리오 A: 1차 훼이크 미끄러짐 반전 포함 (15초) ===== */
+      if (scenario === 'fake2' && fake1 && fake2) {
+        /* ===== 패턴 C: 2번 연속 미끄러짐!! 3차 대역전 기적 성공 (15초) ===== */
+        if (elapsed < 1300) {
+          const t = easeInOut(elapsed / 1300);
+          clawState.x = lerp(startX, fake1.x, t); clawState.y = topRestY; clawState.open = 0.92; clawState.swing = Math.sin(elapsed * 0.01) * 0.08;
+          if (now - lastTickMs > 240 && window.SoundFX) { lastTickMs = now; window.SoundFX.playTick(1.05, 0.2); }
+          setBadge('🪝 1차 탐색! 빠르게 이동 중...', false);
+        } else if (elapsed < 2100) {
+          clawState.x = fake1.x; clawState.y = lerp(topRestY, fake1.y - 26, easeInOut((elapsed - 1300) / 800)); clawState.open = 0.65; clawState.swing = 0;
+        } else if (elapsed < 2500) {
+          const t = (elapsed - 2100) / 400; clawState.open = lerp(0.65, 0.06, t);
+          if (!f1Grab && t > 0.4) { f1Grab = true; clawState.grabbedIdx = fake1Idx; playClawSFX('grab'); }
+          setBadge('⚡ 1차 찰칵! 잡았다?!', false);
+        } else if (elapsed < 3600) {
+          const t = easeInOut((elapsed - 2500) / 1100); clawState.y = lerp(fake1.y - 26, topRestY + 52, t); clawState.swing = Math.sin(elapsed * 0.03) * 0.34;
+          if (t > 0.72 && !f1Drop) { f1Drop = true; clawState.grabbedIdx = -1; clawState.open = 0.75; fake1.x = clawState.x; fake1.y = clawState.y + 30; fake1.vy = 1.5; fake1.falling = true; playClawSFX('drop'); }
+          setBadge(f1Drop ? '😱 아이쿠! 1차 미끄러졌다!!' : '⬆️ 들어 올리는 중...', false);
+        } else if (elapsed < 4900) {
+          const t = easeInOut((elapsed - 3600) / 1300); clawState.x = lerp(fake1.x, fake2.x, t); clawState.y = lerp(topRestY + 52, topRestY, Math.min(1, t * 2)); clawState.open = 0.92;
+          setBadge('🔥 2차 재도전! 이번엔 꼭!!', false);
+        } else if (elapsed < 5700) {
+          clawState.x = fake2.x; clawState.y = lerp(topRestY, fake2.y - 26, easeInOut((elapsed - 4900) / 800)); clawState.open = 0.65; clawState.swing = 0;
+        } else if (elapsed < 6100) {
+          const t = (elapsed - 5700) / 400; clawState.open = lerp(0.65, 0.06, t);
+          if (!f2Grab && t > 0.4) { f2Grab = true; clawState.grabbedIdx = fake2Idx; playClawSFX('grab'); }
+          setBadge('🪝 2차 성공?! 들어 올린다!!', false);
+        } else if (elapsed < 7500) {
+          const t = easeInOut((elapsed - 6100) / 1400);
+          clawState.y = lerp(fake2.y - 26, topRestY + 18, Math.min(1, t * 1.4));
+          clawState.x = lerp(fake2.x, lerp(fake2.x, chuteDropX, 0.35), t);
+          clawState.swing = Math.sin(elapsed * 0.035) * 0.40;
+          if (t > 0.75 && !f2Drop) { f2Drop = true; clawState.grabbedIdx = -1; clawState.open = 0.80; fake2.x = clawState.x; fake2.y = clawState.y + 30; fake2.vy = 1.8; fake2.falling = true; playClawSFX('drop'); }
+          setBadge(f2Drop ? '😭 헉!! 두 번 연속 미끄러졌다!!' : '⬆️ 이번엔 되나?!', false);
+        } else if (elapsed < 8900) {
+          const t = easeInOut((elapsed - 7500) / 1400); clawState.x = lerp(clawState.x, targetItem.x, t); clawState.y = topRestY; clawState.open = 0.92;
+          if (now - lastTickMs > 200 && window.SoundFX) { lastTickMs = now; window.SoundFX.playTick(1.28, 0.24); }
+          setBadge('⚡ 최후의 3차 기적 도전!!', false);
+        } else if (elapsed < 9800) {
+          clawState.x = targetItem.x; clawState.y = lerp(topRestY, targetItem.y - 26, easeInOut((elapsed - 8900) / 900)); clawState.open = 0.62; clawState.swing = 0;
+        } else if (elapsed < 10300) {
+          const t = (elapsed - 9800) / 500; clawState.open = lerp(0.62, 0.04, t);
+          if (!realGrabPlayed && t > 0.4) { realGrabPlayed = true; clawState.grabbedIdx = targetItemIdx; playClawSFX('grab'); }
+          setBadge('🔥 3차에 꽉 잡았다!! 기적이다!!', false);
+        } else if (elapsed < 11600) {
+          clawState.y = lerp(targetItem.y - 26, topRestY, easeInOut((elapsed - 10300) / 1300)); clawState.swing = Math.sin(elapsed * 0.018) * 0.16;
+        } else if (elapsed < 14000) {
+          const t = easeInOut((elapsed - 11600) / 2400); clawState.x = lerp(targetItem.x, chuteDropX, t); clawState.y = topRestY; clawState.swing = Math.sin(elapsed * 0.016) * 0.22;
+          if (now - lastHeartMs > 540) { lastHeartMs = now; playClawSFX('heart'); }
+          setBadge('💓 3차 대역전! 배출구로 간다!!', false);
+        } else { dropToChute(); }
+      } else if (scenario === 'fake1' && fake1) {
+        /* ===== 패턴 B: 1회 훼이크 미끄러짐 후 2차 재도전 성공 (15초) ===== */
         if (elapsed < 2200) {
           const t = easeInOut(elapsed / 2200);
-          const scanWave = Math.sin(t * Math.PI * 2.5) * 45 * (1 - t);
-          clawState.x = lerp(startX, fakeItem.x, t) + scanWave;
-          clawState.y = topRestY;
-          clawState.open = 0.9;
-          clawState.swing = Math.sin(elapsed * 0.01) * 0.08;
+          clawState.x = lerp(startX, fake1.x, t) + Math.sin(t * Math.PI * 2.5) * 42 * (1 - t); clawState.y = topRestY; clawState.open = 0.9; clawState.swing = Math.sin(elapsed * 0.01) * 0.08;
           if (now - lastTickMs > 260 && window.SoundFX) { lastTickMs = now; window.SoundFX.playTick(1.05, 0.2); }
           setBadge('🪝 선물박스 탐색 중...', false);
         } else if (elapsed < 3400) {
-          const t = easeInOut((elapsed - 2200) / 1200);
-          clawState.x = fakeItem.x;
-          clawState.y = lerp(topRestY, fakeItem.y - 26, t);
-          clawState.open = lerp(0.95, 0.65, t);
-          clawState.swing = 0;
-          setBadge('⬇️ 크레인 하강 중!', false);
+          clawState.x = fake1.x; clawState.y = lerp(topRestY, fake1.y - 26, easeInOut((elapsed - 2200) / 1200)); clawState.open = 0.65; clawState.swing = 0;
         } else if (elapsed < 4000) {
-          const t = (elapsed - 3400) / 600;
-          clawState.open = lerp(0.65, 0.08, t);
-          if (!fakeGrabPlayed && t > 0.45) {
-            fakeGrabPlayed = true;
-            clawState.grabbedIdx = fakeItemIdx;
-            playClawSFX('grab');
-          }
+          const t = (elapsed - 3400) / 600; clawState.open = lerp(0.65, 0.08, t);
+          if (!f1Grab && t > 0.45) { f1Grab = true; clawState.grabbedIdx = fake1Idx; playClawSFX('grab'); }
           setBadge('⚡ 앗! 하나 집었다?!', false);
         } else if (elapsed < 5300) {
-          const t = easeInOut((elapsed - 4000) / 1300);
-          clawState.y = lerp(fakeItem.y - 26, topRestY + 55, t);
-          clawState.swing = Math.sin(elapsed * 0.028) * 0.34;
-          if (t > 0.78 && !fakeDropPlayed) {
-            fakeDropPlayed = true;
-            clawState.grabbedIdx = -1;
-            clawState.open = 0.72;
-            fakeItem.x = clawState.x;
-            fakeItem.y = clawState.y + 30;
-            fakeItem.vy = 1.5;
-            fakeItem.falling = true;
-            playClawSFX('drop');
-          }
-          setBadge(fakeDropPlayed ? '😱 아이쿠! 미끄러졌다!!' : '⬆️ 들어 올리는 중...', false);
+          const t = easeInOut((elapsed - 4000) / 1300); clawState.y = lerp(fake1.y - 26, topRestY + 55, t); clawState.swing = Math.sin(elapsed * 0.028) * 0.34;
+          if (t > 0.78 && !f1Drop) { f1Drop = true; clawState.grabbedIdx = -1; clawState.open = 0.72; fake1.x = clawState.x; fake1.y = clawState.y + 30; fake1.vy = 1.5; fake1.falling = true; playClawSFX('drop'); }
+          setBadge(f1Drop ? '😱 아이쿠! 미끄러졌다!!' : '⬆️ 들어 올리는 중...', false);
         } else if (elapsed < 7200) {
-          const t = easeInOut((elapsed - 5300) / 1900);
-          clawState.x = lerp(fakeItem.x, targetItem.x, t);
-          clawState.y = lerp(topRestY + 55, topRestY, Math.min(1, t * 2));
-          clawState.open = 0.92;
-          clawState.swing = Math.sin(elapsed * 0.012) * 0.14 * (1 - t);
+          const t = easeInOut((elapsed - 5300) / 1900); clawState.x = lerp(fake1.x, targetItem.x, t); clawState.y = lerp(topRestY + 55, topRestY, Math.min(1, t * 2)); clawState.open = 0.92;
           if (now - lastTickMs > 240 && window.SoundFX) { lastTickMs = now; window.SoundFX.playTick(1.2, 0.22); }
           setBadge('🔥 재도전! 진짜 목표 조준!', false);
         } else if (elapsed < 8600) {
-          const t = easeInOut((elapsed - 7200) / 1400);
-          clawState.x = targetItem.x;
-          clawState.y = lerp(topRestY, targetItem.y - 26, t);
-          clawState.open = lerp(0.95, 0.6, t);
-          clawState.swing = 0;
-          setBadge('⬇️ 정밀 하강! 이번엔 놓치지 마!', false);
+          clawState.x = targetItem.x; clawState.y = lerp(topRestY, targetItem.y - 26, easeInOut((elapsed - 7200) / 1400)); clawState.open = 0.6; clawState.swing = 0;
         } else if (elapsed < 9200) {
-          const t = (elapsed - 8600) / 600;
-          clawState.open = lerp(0.6, 0.05, t);
-          if (!realGrabPlayed && t > 0.45) {
-            realGrabPlayed = true;
-            clawState.grabbedIdx = targetItemIdx;
-            playClawSFX('grab');
-          }
+          const t = (elapsed - 8600) / 600; clawState.open = lerp(0.6, 0.05, t);
+          if (!realGrabPlayed && t > 0.45) { realGrabPlayed = true; clawState.grabbedIdx = targetItemIdx; playClawSFX('grab'); }
           setBadge('🪝 꽉 잡았다!! 천천히 인양!', false);
         } else if (elapsed < 10700) {
-          const t = easeInOut((elapsed - 9200) / 1500);
-          clawState.y = lerp(targetItem.y - 26, topRestY, t);
-          clawState.swing = Math.sin(elapsed * 0.016) * 0.18;
+          clawState.y = lerp(targetItem.y - 26, topRestY, easeInOut((elapsed - 9200) / 1500)); clawState.swing = Math.sin(elapsed * 0.016) * 0.18;
         } else if (elapsed < 13800) {
-          const t = easeInOut((elapsed - 10700) / 3100);
-          clawState.x = lerp(targetItem.x, chuteDropX, t);
-          clawState.y = topRestY;
-          clawState.swing = Math.sin(elapsed * 0.015) * (0.28 - t * 0.10);
+          const t = easeInOut((elapsed - 10700) / 3100); clawState.x = lerp(targetItem.x, chuteDropX, t); clawState.y = topRestY; clawState.swing = Math.sin(elapsed * 0.015) * (0.28 - t * 0.10);
           if (now - lastHeartMs > 620) { lastHeartMs = now; playClawSFX('heart'); }
           setBadge('💓 아슬아슬! 떨어지지 마 제발!!', false);
-        } else {
-          clawState.x = chuteDropX;
-          clawState.y = topRestY;
-          clawState.swing *= 0.85;
-          clawState.open = Math.min(0.95, clawState.open + 0.12);
-          if (!goalPlayed) {
-            goalPlayed = true;
-            clawState.grabbedIdx = -1;
-            clawState.chuteFlash = 1.0;
-            targetItem.x = chuteDropX;
-            targetItem.y = topRestY + 34;
-            targetItem.rot = 0;
-            targetItem.vy = 2;
-            targetItem.inChute = true;
-            targetItem.falling = true;
-            playClawSFX('goal');
-            const label = targetItem.slot.type === 'kkwang' ? '🤣 꽝 배출구 골인!' : `🎉 ${targetItem.slot.number}번 선물 뽑기 성공!`;
-            setBadge(label, true);
-          }
-        }
+        } else { dropToChute(); }
+      } else if (scenario === 'teeter') {
+        /* ===== 패턴 D: 단번에 잡았으나 배출구 문턱 초긴장 떨림 반전 (15초) ===== */
+        if (elapsed < 3100) {
+          const t = easeInOut(elapsed / 3100); clawState.x = lerp(startX, targetItem.x, t); clawState.y = topRestY; clawState.open = 0.92;
+          if (now - lastTickMs > 260 && window.SoundFX) { lastTickMs = now; window.SoundFX.playTick(1.1, 0.22); }
+          setBadge('🪝 목표 포착! 단번에 간다!', false);
+        } else if (elapsed < 4900) {
+          clawState.x = targetItem.x; clawState.y = lerp(topRestY, targetItem.y - 26, easeInOut((elapsed - 3100) / 1800)); clawState.open = 0.62; clawState.swing = 0;
+        } else if (elapsed < 5500) {
+          const t = (elapsed - 4900) / 600; clawState.open = lerp(0.62, 0.05, t);
+          if (!realGrabPlayed && t > 0.45) { realGrabPlayed = true; clawState.grabbedIdx = targetItemIdx; playClawSFX('grab'); }
+          setBadge('⚡ 한 방에 찰칵!! 잡았다!!', false);
+        } else if (elapsed < 7200) {
+          clawState.y = lerp(targetItem.y - 26, topRestY, easeInOut((elapsed - 5500) / 1700)); clawState.swing = Math.sin(elapsed * 0.018) * 0.20;
+        } else if (elapsed < 10400) {
+          const t = easeInOut((elapsed - 7200) / 3200); clawState.x = lerp(targetItem.x, chuteDropX + 26, t); clawState.y = topRestY; clawState.swing = Math.sin(elapsed * 0.016) * 0.24;
+          setBadge('🚀 배출구 코앞까지 왔다!!', false);
+        } else if (elapsed < 13800) {
+          const t = (elapsed - 10400) / 3400;
+          clawState.x = lerp(chuteDropX + 26, chuteDropX, t);
+          clawState.y = topRestY + Math.sin(elapsed * 0.03) * 4;
+          clawState.swing = Math.sin(elapsed * 0.036) * 0.36;
+          clawState.open = 0.14 + Math.abs(Math.sin(elapsed * 0.02)) * 0.18;
+          if (now - lastHeartMs > 460) { lastHeartMs = now; playClawSFX('heart'); }
+          setBadge('💓 배출구 문턱에서 달달달!! 제발 넘어가라!!', false);
+        } else { dropToChute(); }
       } else {
-        /* ===== 시나리오 B: 정공법 초긴장 탐색 & 흔들림 이동 (15초) ===== */
+        /* ===== 패턴 A: 한 방 찰칵! 깔끔한 정공법 성공 (15초) ===== */
         if (elapsed < 4200) {
           const t = easeInOut(elapsed / 4200);
-          const sweep = Math.sin(t * Math.PI * 3.5) * ((m.playRight - m.playLeft) * 0.36) * (1 - t);
-          clawState.x = lerp(startX, targetItem.x, t) + sweep;
-          clawState.y = topRestY;
-          clawState.open = 0.92;
-          clawState.swing = Math.sin(elapsed * 0.01) * 0.12;
+          clawState.x = lerp(startX, targetItem.x, t) + Math.sin(t * Math.PI * 3.5) * ((m.playRight - m.playLeft) * 0.36) * (1 - t); clawState.y = topRestY; clawState.open = 0.92; clawState.swing = Math.sin(elapsed * 0.01) * 0.12;
           if (now - lastTickMs > 260 && window.SoundFX) { lastTickMs = now; window.SoundFX.playTick(1.1, 0.22); }
           setBadge('🪝 최고의 선물 탐색 중...', false);
         } else if (elapsed < 6500) {
-          const t = easeInOut((elapsed - 4200) / 2300);
-          clawState.x = targetItem.x;
-          clawState.y = lerp(topRestY, targetItem.y - 26, t);
-          clawState.open = lerp(0.92, 0.62, t);
-          clawState.swing = 0;
-          setBadge('⬇️ 목표 포착! 천천히 하강!', false);
+          clawState.x = targetItem.x; clawState.y = lerp(topRestY, targetItem.y - 26, easeInOut((elapsed - 4200) / 2300)); clawState.open = 0.62; clawState.swing = 0;
         } else if (elapsed < 7200) {
-          const t = (elapsed - 6500) / 700;
-          clawState.open = lerp(0.62, 0.05, t);
-          if (!realGrabPlayed && t > 0.45) {
-            realGrabPlayed = true;
-            clawState.grabbedIdx = targetItemIdx;
-            playClawSFX('grab');
-          }
-          setBadge('🪝 찰칵! 꽉 잡았다!!', false);
+          const t = (elapsed - 6500) / 700; clawState.open = lerp(0.62, 0.05, t);
+          if (!realGrabPlayed && t > 0.45) { realGrabPlayed = true; clawState.grabbedIdx = targetItemIdx; playClawSFX('grab'); }
+          setBadge('🪝 한 방에 완벽 그립!!', false);
         } else if (elapsed < 9500) {
-          const t = easeInOut((elapsed - 7200) / 2300);
-          clawState.y = lerp(targetItem.y - 26, topRestY, t);
-          clawState.swing = Math.sin(elapsed * 0.018) * 0.22;
-          setBadge('⬆️ 천천히 들어 올리는 중...', false);
+          clawState.y = lerp(targetItem.y - 26, topRestY, easeInOut((elapsed - 7200) / 2300)); clawState.swing = Math.sin(elapsed * 0.018) * 0.16;
         } else if (elapsed < 13800) {
-          const t = easeInOut((elapsed - 9500) / 4300);
-          clawState.x = lerp(targetItem.x, chuteDropX, t);
-          clawState.y = topRestY;
-          clawState.swing = Math.sin(elapsed * 0.014) * (0.30 - t * 0.12);
+          const t = easeInOut((elapsed - 9500) / 4300); clawState.x = lerp(targetItem.x, chuteDropX, t); clawState.y = topRestY; clawState.swing = Math.sin(elapsed * 0.014) * (0.24 - t * 0.10);
           if (now - lastHeartMs > 660) { lastHeartMs = now; playClawSFX('heart'); }
-          setBadge('💓 아슬아슬! 배출구까지 버텨!!', false);
-        } else {
-          clawState.x = chuteDropX;
-          clawState.y = topRestY;
-          clawState.swing *= 0.85;
-          clawState.open = Math.min(0.95, clawState.open + 0.12);
-          if (!goalPlayed) {
-            goalPlayed = true;
-            clawState.grabbedIdx = -1;
-            clawState.chuteFlash = 1.0;
-            targetItem.x = chuteDropX;
-            targetItem.y = topRestY + 34;
-            targetItem.rot = 0;
-            targetItem.vy = 2;
-            targetItem.inChute = true;
-            targetItem.falling = true;
-            playClawSFX('goal');
-            const label = targetItem.slot.type === 'kkwang' ? '🤣 꽝 배출구 골인!' : `🎉 ${targetItem.slot.number}번 선물 뽑기 성공!`;
-            setBadge(label, true);
-          }
-        }
+          setBadge('✨ 한 번에 성공 직전!! 배출구 도착 중!', false);
+        } else { dropToChute(); }
       }
 
       drawMachine(now);
