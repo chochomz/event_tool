@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="성탄절 이벤트">
+<meta name="apple-mobile-web-app-title" content="교회학교 이벤트">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1a0610">
 <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="">
-<title>26년도 성탄절 가족 나눔 이벤트</title>
+<title>교회학교 즐거운 나눔 이벤트</title>
 <style>
   :root {
     --bg-top: #1a0610;
@@ -719,8 +719,8 @@
 <!-- ==================== 1. 초기 설정 화면 ==================== -->
 <section id="screen-setup" class="screen active">
   <div class="setup-card">
-    <div class="setup-icon">🎄🎁👧👦</div>
-    <h1 class="event-title">26년도 성탄절 가족 나눔</h1>
+    <div class="setup-icon">⛪🎁👧👦</div>
+    <h1 class="event-title">교회학교 즐거운 나눔 이벤트</h1>
     <div class="setup-quick-bar">
       <button id="setupHomeAddBtn" class="quick-action-btn home-add-btn" onclick="HomeAddGuide.open()">
         <img id="setupHomeAddImg" class="quick-home-icon" src="events_home.png" alt="홈화면" onerror="HomeAddGuide.onIconError(this)">
@@ -760,7 +760,7 @@
       </div>
     </div>
 
-    <button class="primary-btn" onclick="startNewEvent()">🎄 새 이벤트 시작하기</button>
+    <button class="primary-btn" onclick="startNewEvent()">⛪ 새 이벤트 시작하기</button>
     <button id="resumeBtn" class="secondary-btn" style="display:none;" onclick="resumeEvent()">▶ 진행 게임 이어하기</button>
   </div>
 </section>
@@ -1013,7 +1013,7 @@
   <div class="swipe-area">
     <div class="swipe-track" id="starlightSwipe">
       <div class="swipe-knob" id="starlightKnob">✨</div>
-      <div class="swipe-hint">👉 밀면 자동 별빛 완성 도우미! 👉</div>
+      <div class="swipe-hint">👉 밀어서 13초 별자리 여행 시작! 👉</div>
     </div>
   </div>
 </section>
@@ -1136,9 +1136,9 @@ const HomeAddGuide = (() => {
       ctx.beginPath(); ctx.arc(90, 78, 56, 0, Math.PI * 2);
       ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 6; ctx.stroke();
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '72px sans-serif'; ctx.fillText('🎄', 90, 76);
+      ctx.font = '72px sans-serif'; ctx.fillText('⛪', 90, 76);
       ctx.fillStyle = '#ffd54f'; ctx.font = '900 24px -apple-system, sans-serif';
-      ctx.fillText('26 성탄 이벤트', 90, 155);
+      ctx.fillText('교회학교 나눔', 90, 155);
       fallbackIconUrl = c.toDataURL('image/png');
     } catch (e) {}
     return fallbackIconUrl;
@@ -1502,7 +1502,7 @@ async function startNewEvent() {
   if (state.slots.length > 0 && getRemainingGifts().length < state.giftCount) {
     const ok = await AppDialog.confirm(
       '진행 중인 게임 기록을 지우고\n새 선물 개수로 시작할까요?',
-      '새 이벤트 시작', '새로 시작', '취소', '🎄'
+      '새 이벤트 시작', '새로 시작', '취소', '⛪'
     );
     if (!ok) return;
   }
@@ -1724,7 +1724,7 @@ function drawWheel(rotation) {
   ctx.beginPath(); ctx.arc(cx, cy, hubR, 0, Math.PI * 2); ctx.fillStyle = hubGrad; ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = '#7f1d1d'; ctx.stroke();
   ctx.font = `${Math.round(hubR * 1.04)}px sans-serif`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🎄', cx, cy + 1);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('⭐', cx, cy + 1);
 }
 
 function spinRoulette(power = 1) {
@@ -1986,7 +1986,7 @@ GameRegistry.register({
   themeClass: 'roulette-choice', screenId: 'screen-roulette',
   backBtnId: 'rouletteBackBtn', statusId: 'rouletteStatus',
   swipeId: 'rouletteSwipe', knobId: 'rouletteKnob',
-  iconSVG: `<svg viewBox="0 0 120 124"><g class="mini-wheel-spin"><circle cx="60" cy="64" r="54" fill="#ffd54f" stroke="#92400e" stroke-width="3"/><path d="M60,64 L60,13 A51,51 0 0,1 111,64 Z" fill="#e11d48"/><path d="M60,64 L111,64 A51,51 0 0,1 60,115 Z" fill="#059669"/><path d="M60,64 L60,115 A51,51 0 0,1 9,64 Z" fill="#2563eb"/><path d="M60,64 L9,64 A51,51 0 0,1 60,13 Z" fill="#7c3aed"/><circle cx="60" cy="64" r="14" fill="#ffd54f" stroke="#7f1d1d" stroke-width="2.5"/><text x="60" y="65" font-size="14" text-anchor="middle" dominant-baseline="central">🎄</text></g><path d="M60,24 L50,4 L70,4 Z" fill="#f43f5e" stroke="#ffd54f" stroke-width="2.5"/></svg>`,
+  iconSVG: `<svg viewBox="0 0 120 124"><g class="mini-wheel-spin"><circle cx="60" cy="64" r="54" fill="#ffd54f" stroke="#92400e" stroke-width="3"/><path d="M60,64 L60,13 A51,51 0 0,1 111,64 Z" fill="#e11d48"/><path d="M60,64 L111,64 A51,51 0 0,1 60,115 Z" fill="#059669"/><path d="M60,64 L60,115 A51,51 0 0,1 9,64 Z" fill="#2563eb"/><path d="M60,64 L9,64 A51,51 0 0,1 60,13 Z" fill="#7c3aed"/><circle cx="60" cy="64" r="14" fill="#ffd54f" stroke="#7f1d1d" stroke-width="2.5"/><text x="60" y="65" font-size="14" text-anchor="middle" dominant-baseline="central">⭐</text></g><path d="M60,24 L50,4 L70,4 Z" fill="#f43f5e" stroke="#ffd54f" stroke-width="2.5"/></svg>`,
   onOpen: () => requestAnimationFrame(() => { resizeWheelCanvas(); drawWheel(wheelRotation); }),
   onStop: stopRoulette
 });
@@ -2002,7 +2002,7 @@ GameRegistry.register({
 });
 
 GameRegistry.register({
-  id: 'ladder', title: '사다리 타기', desc: '눈썰매 산타 줌인 & 미니맵!',
+  id: 'ladder', title: '사다리 타기', desc: '신나는 눈썰매 줌인 & 미니맵!',
   themeClass: 'ladder-choice', screenId: 'screen-ladder',
   backBtnId: 'ladderBackBtn', statusId: 'ladderStatus',
   swipeId: 'ladderSwipe', knobId: 'ladderKnob',
@@ -2025,7 +2025,7 @@ GameRegistry.register({
 });
 
 GameRegistry.register({
-  id: 'claw', title: '크리스마스 뽑기', desc: '아슬아슬 흔들리는 산타 크레인!',
+  id: 'claw', title: '선물 뽑기', desc: '아슬아슬 흔들리는 인형 크레인!',
   themeClass: 'claw-choice', screenId: 'screen-claw',
   backBtnId: 'clawBackBtn', statusId: 'clawStatus',
   swipeId: 'clawSwipe', knobId: 'clawKnob',
@@ -2036,7 +2036,7 @@ GameRegistry.register({
 });
 
 GameRegistry.register({
-  id: 'race', title: '산타 썰매 경주', desc: '역전 부스터 & 결승선 사진판독!',
+  id: 'race', title: '신나는 썰매 경주', desc: '역전 부스터 & 결승선 사진판독!',
   themeClass: 'race-choice', screenId: 'screen-race',
   backBtnId: 'raceBackBtn', statusId: 'raceStatus',
   swipeId: 'raceSwipe', knobId: 'raceKnob',
@@ -2145,8 +2145,9 @@ document.addEventListener('visibilitychange', () => {
 <script src="title_editor.js?v=8"></script>
 <script src="pinball.js?v=9"></script>
 <script src="bowling.js?v=9"></script>
-<script src="fishing.js?v=10"></script>
-<script src="starlight.js?v=10"></script>
+<script src="fishing.js?v=11"></script>
+<script src="starlight.js?v=11"></script>
+<script src="responsive_stage.js?v=11"></script>
 <script>
 window.RunAllSelfChecks = function () {
   const reports = {
@@ -2163,10 +2164,11 @@ window.RunAllSelfChecks = function () {
     p10Starlight: typeof window.PatchStarlightSelfCheck === 'function' ? window.PatchStarlightSelfCheck() : { allOk: false },
     pUIv7: typeof window.PatchUIv7SelfCheck === 'function' ? window.PatchUIv7SelfCheck() : { allOk: false },
     pTitle: typeof window.PatchTitleSelfCheck === 'function' ? window.PatchTitleSelfCheck() : { allOk: false },
-    main: { allOk: !!(window.GameRegistry && GameRegistry.all().length >= 10 && document.getElementById('screen-fishing') && document.getElementById('screen-starlight') && document.getElementById('setupTitleEditBtn')) }
+    pResponsive: typeof window.PatchResponsiveSelfCheck === 'function' ? window.PatchResponsiveSelfCheck() : { allOk: false },
+    main: { allOk: !!(window.GameRegistry && GameRegistry.all().length >= 10 && document.getElementById('screen-fishing') && document.getElementById('screen-starlight') && document.getElementById('hostToolbar')) }
   };
   const allPass = Object.values(reports).every(r => r && r.allOk);
-  console.log(allPass ? '🎉 [전체 v10.0 통합 자가검증 ALL PASS!]' : '⚠️ [일부 패치 검증 오류]', reports);
+  console.log(allPass ? '🎉 [전체 v11.0 통합 자가검증 ALL PASS!]' : '⚠️ [일부 패치 검증 오류]', reports);
   return { allPass, reports };
 };
 window.RunAllSelfChecks();

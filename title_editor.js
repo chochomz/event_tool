@@ -9,7 +9,7 @@
   'use strict';
 
   const STORAGE_KEY = 'xmas2026_custom_title_v1';
-  const DEFAULT_TITLE = '26년도 성탄절 가족 나눔';
+  const DEFAULT_TITLE = '교회학교 즐거운 나눔 이벤트';
   const MAX_LEN = 24;
 
   let modalEl = null;

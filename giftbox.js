@@ -300,7 +300,7 @@
   }
 
   const AppDialog = {
-    openCustom({ emoji = '🎄', title = '알림', message = '', buttons = [], row = false }) {
+    openCustom({ emoji = '⛪', title = '알림', message = '', buttons = [], row = false }) {
       return new Promise(resolve => {
         if (resolver) closeWith(null);
         const root = ensureDialogDOM();
@@ -325,7 +325,7 @@
         root.classList.add('open');
       });
     },
-    alert(message, title = '알림', emoji = '🎄') {
+    alert(message, title = '알림', emoji = '⛪') {
       return this.openCustom({
         emoji, title, message,
         buttons: [{ label: '확인', value: true, style: 'primary' }]

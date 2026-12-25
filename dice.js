@@ -105,7 +105,7 @@
   function getSlotsLayout(count, w, h) {
     const cx = w / 2;
     const cy = h * 0.58;
-    const size = count <= 2 ? Math.min(90, w * 0.25) : (count === 3 ? Math.min(78, w * 0.215) : Math.min(70, w * 0.195));
+    const size = count <= 2 ? Math.min(138, w * 0.25) : (count === 3 ? Math.min(118, w * 0.215) : Math.min(104, w * 0.195));
     const positions = [];
 
     if (count === 1) {

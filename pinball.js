@@ -217,10 +217,10 @@
     const flipperY = pocketTopY - 22;
     board = { playLeft, playRight, playW, laneW, laneX: viewW - laneW * 0.5 - 6, topY, pocketTopY, pocketAreaH, flipperY };
     const cx = playLeft + playW * 0.5;
-    const bSpan = Math.min(playW * 0.28, 72);
+    const bSpan = Math.min(playW * 0.28, 138);
     const bY1 = topY + Math.max(54, (flipperY - topY) * 0.25);
     const bY2 = topY + Math.max(108, (flipperY - topY) * 0.45);
-    const bR = Math.max(18, Math.min(24, playW * 0.082));
+    const bR = Math.max(18, Math.min(36, playW * 0.082));
     bumpers = [
       { x: cx - bSpan, y: bY1, r: bR, hit: 0, pal: BUMPER_PALETTE[0], pts: 100 },
       { x: cx + bSpan, y: bY1, r: bR, hit: 0, pal: BUMPER_PALETTE[1], pts: 100 },
