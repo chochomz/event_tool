@@ -339,6 +339,8 @@
   .game-choice-btn.dice-choice     { background: linear-gradient(135deg, #9333ea 0%, #6b21a8 55%, #3b0764 100%); }
   .game-choice-btn.claw-choice     { background: linear-gradient(135deg, #0f766e 0%, #115e59 55%, #042f2e 100%); }
   .game-choice-btn.race-choice     { background: linear-gradient(135deg, #c2410c 0%, #9a3412 55%, #431407 100%); }
+  .game-choice-btn.pinball-choice  { background: linear-gradient(135deg, #0369a1 0%, #1e3a8a 55%, #0f172a 100%); }
+  .game-choice-btn.bowling-choice  { background: linear-gradient(135deg, #b45309 0%, #7c2d12 55%, #27120a 100%); }
 
   .choice-graphic {
     width: clamp(62px, 17vw, 84px); height: clamp(62px, 17vw, 84px);
@@ -486,16 +488,29 @@
   @keyframes pulseBadge { from { transform: scale(0.96); } to { transform: scale(1.06); } }
 
   /* ================= 6. 주사위 · 인형뽑기 · 경주 공용 캔버스 무대 ================= */
-  .dice-stage, .claw-stage, .race-stage {
+  .dice-stage, .claw-stage, .race-stage, .pinball-stage, .bowling-stage {
     flex: 1; min-height: 0; position: relative;
     border-radius: 18px; border: 2px solid rgba(255, 213, 79, 0.72);
     box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.68), 0 8px 22px rgba(0, 0, 0, 0.45);
     overflow: hidden; margin: 3px 0 4px;
   }
   .dice-stage { background: radial-gradient(circle at 50% 45%, rgba(88, 28, 135, 0.52), rgba(12, 10, 28, 0.88)); }
-  .claw-stage { background: #0f172a; }
-  .race-stage { background: #0f172a; }
-  #diceCanvas, #clawCanvas, #raceCanvas { display: block; width: 100%; height: 100%; }
+  .claw-stage, .race-stage, .pinball-stage, .bowling-stage { background: #0f172a; }
+  #diceCanvas, #clawCanvas, #raceCanvas, #pinballCanvas, #bowlingCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .power-meter-wrap {
+    flex-shrink: 0; height: 22px; border-radius: 999px; margin: 0 2px 3px;
+    background: rgba(15, 23, 42, 0.88); border: 1.5px solid rgba(56, 189, 248, 0.65);
+    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  .power-meter-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+    background: linear-gradient(90deg, #38bdf8 0%, #fde047 58%, #f43f5e 100%);
+    transition: width 0.05s linear;
+  }
+  .power-meter-lbl {
+    position: relative; z-index: 2; font-size: 11px; font-weight: 900; color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.9); white-space: nowrap;
+  }
 
   .dice-sum-badge {
     position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
@@ -901,6 +916,56 @@
   </div>
 </section>
 
+<!-- ==================== 9. 핀볼 게임 화면 (게임 7) ==================== -->
+<section id="screen-pinball" class="screen">
+  <div class="event-header">
+    <h1 class="event-title">26년도 성탄절 가족 나눔</h1>
+    <div class="sub-bar">
+      <button class="nav-btn" id="pinballBackBtn" onclick="goHome()">← 게임선택</button>
+      <span class="status-pill" id="pinballStatus">🎁 남은 16/16</span>
+    </div>
+  </div>
+  <div class="pinball-stage" id="pinballStage">
+    <canvas id="pinballCanvas"></canvas>
+    <div class="dice-sum-badge" id="pinballStatusBadge">🎯 슬라이드 힘 조절로 핀볼 발사!</div>
+  </div>
+  <div class="power-meter-wrap">
+    <div class="power-meter-fill" id="pinballPowerFill"></div>
+    <span class="power-meter-lbl" id="pinballPowerLabel">⚡ 슬라이드를 밀어 발사 파워 조절!</span>
+  </div>
+  <div class="swipe-area">
+    <div class="swipe-track" id="pinballSwipe">
+      <div class="swipe-knob" id="pinballKnob">🔵</div>
+      <div class="swipe-hint">👉 밀어서 힘 조절 발사! 👉</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 10. 볼링 게임 화면 (게임 8) ==================== -->
+<section id="screen-bowling" class="screen">
+  <div class="event-header">
+    <h1 class="event-title">26년도 성탄절 가족 나눔</h1>
+    <div class="sub-bar">
+      <button class="nav-btn" id="bowlingBackBtn" onclick="goHome()">← 게임선택</button>
+      <span class="status-pill" id="bowlingStatus">🎁 남은 16/16</span>
+    </div>
+  </div>
+  <div class="bowling-stage" id="bowlingStage">
+    <canvas id="bowlingCanvas"></canvas>
+    <div class="dice-sum-badge" id="bowlingStatusBadge">🎳 아이를 터치해 위치 고정!</div>
+  </div>
+  <div class="power-meter-wrap">
+    <div class="power-meter-fill" id="bowlingPowerFill"></div>
+    <span class="power-meter-lbl" id="bowlingPowerLabel">🎳 아이 터치 후 슬라이드로 파워 조절!</span>
+  </div>
+  <div class="swipe-area">
+    <div class="swipe-track" id="bowlingSwipe">
+      <div class="swipe-knob" id="bowlingKnob">🎳</div>
+      <div class="swipe-hint">👆 먼저 아이를 터치해 위치 선택!</div>
+    </div>
+  </div>
+</section>
+
 <!-- ==================== 결과 팝업 모달 ==================== -->
 <div class="modal-backdrop" id="resultModal">
   <div class="result-card win-style" id="resultCardBox">
@@ -960,7 +1025,7 @@
 
     <div id="vsPanelBgm" class="vs-tab-panel active">
       <div id="bgmListContainer"></div>
-      <div class="bgm-note oneline">※ 공용 bgm_c1~c6 자동적용 · 직접선택 우선</div>
+      <div class="bgm-note oneline">※ 공용 bgm_c1~c8 자동적용 · 직접선택 우선</div>
     </div>
 
     <button class="res-next-btn" onclick="VoiceStudio.close()">설정 완료 (닫기)</button>
@@ -1465,7 +1530,9 @@ const swipeManager = (() => {
     const dx = clientX - activeCtx.startX;
     const maxX = Math.max(96, activeCtx.track.clientWidth - 54);
     activeCtx.currentDx = dx;
-    activeCtx.knob.style.transform = `translateX(${Math.max(0, Math.min(maxX, Math.abs(dx)))}px)`;
+    const clamped = Math.max(0, Math.min(maxX, Math.abs(dx)));
+    activeCtx.knob.style.transform = `translateX(${clamped}px)`;
+    if (typeof activeCtx.onDrag === 'function') activeCtx.onDrag(clamped / maxX);
   }
 
   function onGlobalEnd() {
@@ -1473,32 +1540,37 @@ const swipeManager = (() => {
     const c = activeCtx;
     activeCtx = null;
     c.track.classList.remove('dragging');
+    const maxX = Math.max(96, c.track.clientWidth - 54);
     const dt = Math.max(40, performance.now() - c.startTime);
     const dist = Math.abs(c.currentDx);
     const velocity = dist / dt;
+    const distRatio = Math.max(0, Math.min(1, dist / maxX));
 
     if (dist > 45 || velocity > 0.35) {
-      const maxX = Math.max(96, c.track.clientWidth - 54);
       c.knob.style.transform = `translateX(${maxX}px)`;
       c.track.classList.add('disabled');
       if (window.VoiceStudio) VoiceStudio.prepareForTurn();
-      c.onTrigger(Math.min(1.5, Math.max(0.7, velocity)));
+      const pow = typeof c.onDrag === 'function'
+        ? Math.min(1.5, Math.max(0.45, 0.42 + distRatio * 0.85 + Math.min(0.25, velocity * 0.25)))
+        : Math.min(1.5, Math.max(0.7, velocity));
+      c.onTrigger(pow);
     } else {
       c.knob.style.transform = 'translateX(0px)';
+      if (typeof c.onDrag === 'function') c.onDrag(0);
     }
   }
 
   window.addEventListener('mousemove', e => onGlobalMove(e.clientX));
   window.addEventListener('mouseup', onGlobalEnd);
 
-  function bind(trackId, knobId, onTrigger) {
+  function bind(trackId, knobId, onTrigger, onDrag) {
     const track = document.getElementById(trackId);
     const knob = document.getElementById(knobId);
     if (!track || !knob) return;
     function start(clientX) {
       if (isBusy || track.classList.contains('disabled')) return;
       SoundFX.unlock();
-      activeCtx = { track, knob, onTrigger, startX: clientX, startTime: performance.now(), currentDx: 0 };
+      activeCtx = { track, knob, onTrigger, onDrag, startX: clientX, startTime: performance.now(), currentDx: 0 };
       track.classList.add('dragging');
     }
     track.addEventListener('touchstart', e => { if (e.touches.length) start(e.touches[0].clientX); }, { passive: true });
@@ -1922,6 +1994,28 @@ GameRegistry.register({
   onStop: () => { if (typeof stopRaceGame === 'function') stopRaceGame(); }
 });
 
+GameRegistry.register({
+  id: 'pinball', title: '핀볼 게임', desc: '힘 조절 스프링 발사 & 네온 범퍼!',
+  themeClass: 'pinball-choice', screenId: 'screen-pinball',
+  backBtnId: 'pinballBackBtn', statusId: 'pinballStatus',
+  swipeId: 'pinballSwipe', knobId: 'pinballKnob',
+  bgm: { id: 'pinball', title: '🔵 7. 핀볼 BGM (15초)', defaultUrl: 'audio/bgm_c7.mp3', fallbackDesc: '기본 아케이드음 사용 중' },
+  iconSVG: `<svg viewBox="0 0 120 120"><rect x="6" y="6" width="108" height="108" rx="20" fill="#0f172a" stroke="#38bdf8" stroke-width="4"/><circle cx="38" cy="40" r="13" fill="#f43f5e" stroke="#ffe4e6" stroke-width="3"/><circle cx="82" cy="40" r="13" fill="#06b6d4" stroke="#cffafe" stroke-width="3"/><circle cx="60" cy="66" r="14" fill="#f59e0b" stroke="#fef9c3" stroke-width="3"/><line x1="24" y1="96" x2="52" y2="104" stroke="#fda4af" stroke-width="7" stroke-linecap="round"/><line x1="96" y1="96" x2="68" y2="104" stroke="#fda4af" stroke-width="7" stroke-linecap="round"/><circle cx="92" cy="70" r="7" fill="#bae6fd" stroke="#38bdf8" stroke-width="2"/></svg>`,
+  onOpen: () => requestAnimationFrame(() => { if (typeof preparePinballScreen === 'function') preparePinballScreen(); }),
+  onStop: () => { if (typeof stopPinballGame === 'function') stopPinballGame(); }
+});
+
+GameRegistry.register({
+  id: 'bowling', title: '볼링 게임', desc: '울퉁불퉁 레인 & 10핀 합산 추첨!',
+  themeClass: 'bowling-choice', screenId: 'screen-bowling',
+  backBtnId: 'bowlingBackBtn', statusId: 'bowlingStatus',
+  swipeId: 'bowlingSwipe', knobId: 'bowlingKnob',
+  bgm: { id: 'bowling', title: '🎳 8. 볼링 BGM (15초)', defaultUrl: 'audio/bgm_c8.mp3', fallbackDesc: '기본 볼링장음 사용 중' },
+  iconSVG: `<svg viewBox="0 0 120 120"><rect x="6" y="6" width="108" height="108" rx="20" fill="#27120a" stroke="#ffd54f" stroke-width="4"/><polygon points="34,16 86,16 102,106 18,106" fill="#d97706" stroke="#38bdf8" stroke-width="2.5"/><circle cx="60" cy="32" r="6" fill="#f8fafc"/><circle cx="48" cy="42" r="6" fill="#f8fafc"/><circle cx="72" cy="42" r="6" fill="#f8fafc"/><circle cx="60" cy="82" r="16" fill="#7c3aed" stroke="#fde047" stroke-width="2.5"/><circle cx="56" cy="78" r="2.3" fill="#0f172a"/><circle cx="64" cy="78" r="2.3" fill="#0f172a"/><circle cx="60" cy="85" r="2.3" fill="#0f172a"/></svg>`,
+  onOpen: () => requestAnimationFrame(() => { if (typeof prepareBowlingScreen === 'function') prepareBowlingScreen(); }),
+  onStop: () => { if (typeof stopBowlingGame === 'function') stopBowlingGame(); }
+});
+
 window.addEventListener('resize', () => {
   initSnow();
   if (document.getElementById('screen-roulette').classList.contains('active')) {
@@ -1955,6 +2049,8 @@ document.addEventListener('visibilitychange', () => {
   swipeManager.bind('diceSwipe', 'diceKnob', () => { if (typeof startDiceGame === 'function') startDiceGame(); });
   swipeManager.bind('clawSwipe', 'clawKnob', () => { if (typeof startClawGame === 'function') startClawGame(); });
   swipeManager.bind('raceSwipe', 'raceKnob', () => { if (typeof startRaceGame === 'function') startRaceGame(); });
+  swipeManager.bind('pinballSwipe', 'pinballKnob', power => { if (typeof startPinballGame === 'function') startPinballGame(power); }, r => { if (typeof setPinballCharge === 'function') setPinballCharge(r); });
+  swipeManager.bind('bowlingSwipe', 'bowlingKnob', power => { if (typeof startBowlingGame === 'function') startBowlingGame(power); }, r => { if (typeof setBowlingCharge === 'function') setBowlingCharge(r); });
 
   const hasSaved = loadState();
   document.getElementById('setupGiftVal').textContent = setupGiftCount;
@@ -1971,6 +2067,8 @@ document.addEventListener('visibilitychange', () => {
 <script src="race.js?v=7"></script>
 <script src="ui_v7_patch.js?v=7"></script>
 <script src="title_editor.js?v=8"></script>
+<script src="pinball.js?v=9"></script>
+<script src="bowling.js?v=9"></script>
 <script>
 window.RunAllSelfChecks = function () {
   const reports = {
@@ -1981,12 +2079,14 @@ window.RunAllSelfChecks = function () {
     p4: typeof window.Patch4SelfCheck === 'function' ? window.Patch4SelfCheck() : { allOk: false },
     p5Claw: typeof window.PatchClawSelfCheck === 'function' ? window.PatchClawSelfCheck() : { allOk: false },
     p6Race: typeof window.PatchRaceSelfCheck === 'function' ? window.PatchRaceSelfCheck() : { allOk: false },
+    p7Pinball: typeof window.PatchPinballSelfCheck === 'function' ? window.PatchPinballSelfCheck() : { allOk: false },
+    p8Bowling: typeof window.PatchBowlingSelfCheck === 'function' ? window.PatchBowlingSelfCheck() : { allOk: false },
     pUIv7: typeof window.PatchUIv7SelfCheck === 'function' ? window.PatchUIv7SelfCheck() : { allOk: false },
     pTitle: typeof window.PatchTitleSelfCheck === 'function' ? window.PatchTitleSelfCheck() : { allOk: false },
-    main: { allOk: !!(window.GameRegistry && GameRegistry.all().length >= 6 && document.getElementById('screen-claw') && document.getElementById('screen-race') && document.getElementById('setupTitleEditBtn')) }
+    main: { allOk: !!(window.GameRegistry && GameRegistry.all().length >= 8 && document.getElementById('screen-pinball') && document.getElementById('screen-bowling') && document.getElementById('setupTitleEditBtn')) }
   };
   const allPass = Object.values(reports).every(r => r && r.allOk);
-  console.log(allPass ? '🎉 [전체 v8.0 통합 자가검증 ALL PASS!]' : '⚠️ [일부 패치 검증 오류]', reports);
+  console.log(allPass ? '🎉 [전체 v9.0 통합 자가검증 ALL PASS!]' : '⚠️ [일부 패치 검증 오류]', reports);
   return { allPass, reports };
 };
 window.RunAllSelfChecks();
