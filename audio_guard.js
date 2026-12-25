@@ -706,40 +706,26 @@
         if (playSharedSfxIfReady('kkwang', c, bus)) return;
 
         const now = c.currentTime;
-        const wahNotes = [
-          { f: 466.16, t: 0.00, d: 0.28 },
-          { f: 440.00, t: 0.30, d: 0.28 },
-          { f: 415.30, t: 0.60, d: 0.28 },
-          { f: 392.00, t: 0.90, d: 0.95, slide: 300 }
+        const gentleNotes = [
+          { f: 523.25, t: 0.00, d: 0.24 },
+          { f: 659.25, t: 0.18, d: 0.24 },
+          { f: 783.99, t: 0.36, d: 0.28 },
+          { f: 659.25, t: 0.60, d: 0.45 }
         ];
-        wahNotes.forEach(n => {
-          const osc = c.createOscillator();
-          const osc2 = c.createOscillator();
+        gentleNotes.forEach(n => {
+          const o1 = c.createOscillator();
+          const o2 = c.createOscillator();
           const g = c.createGain();
-          osc.type = 'sawtooth';
-          osc2.type = 'triangle';
-          const filter = c.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.value = 1450;
-
-          osc.frequency.setValueAtTime(n.f, now + n.t);
-          osc2.frequency.setValueAtTime(n.f * 0.5, now + n.t);
-          if (n.slide) {
-            osc.frequency.exponentialRampToValueAtTime(n.slide, now + n.t + n.d);
-            osc2.frequency.exponentialRampToValueAtTime(n.slide * 0.5, now + n.t + n.d);
-          }
+          o1.type = 'sine';
+          o2.type = 'triangle';
+          o1.frequency.setValueAtTime(n.f, now + n.t);
+          o2.frequency.setValueAtTime(n.f * 2, now + n.t);
           g.gain.setValueAtTime(0.001, now + n.t);
-          g.gain.linearRampToValueAtTime(0.36, now + n.t + 0.03);
+          g.gain.linearRampToValueAtTime(0.28, now + n.t + 0.015);
           g.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
-
-          osc.connect(filter);
-          osc2.connect(filter);
-          filter.connect(g);
-          g.connect(bus);
-          osc.start(now + n.t);
-          osc2.start(now + n.t);
-          osc.stop(now + n.t + n.d + 0.06);
-          osc2.stop(now + n.t + n.d + 0.06);
+          o1.connect(g); o2.connect(g); g.connect(bus);
+          o1.start(now + n.t); o2.start(now + n.t);
+          o1.stop(now + n.t + n.d + 0.04); o2.stop(now + n.t + n.d + 0.04);
         });
       });
     }
