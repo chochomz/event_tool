@@ -406,7 +406,9 @@
   function prepareFishingScreen() {
     stopFishingGame();
     if (!resizeCanvas()) return;
-    angler = ANGLERS[randInt(ANGLERS.length)];
+    const baseA = ANGLERS[randInt(ANGLERS.length)];
+    const hPalF = (window.AudienceMode && typeof window.AudienceMode.getHairPalette === 'function') ? window.AudienceMode.getHairPalette() : null;
+    angler = Object.assign({}, baseA, hPalF ? { hair: hPalF[randInt(hPalF.length)] } : {});
     chargeRatio = 0; tension = 0; bodyLean = 0; rodBend = 0; shakeAmt = 0; tapBoost = 0; sweatAlpha = 0; phase = 'ready';
     initWorld(); updatePowerUI(0);
     setBadge('🎣 슬라이드 힘 조절로 찌를 던져 보세요!', false);

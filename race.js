@@ -157,7 +157,9 @@
 
     const runnerCandidates = selected.filter(idx => idx !== winnerSlotIdx);
     const runnerUpIdx = runnerCandidates.length ? runnerCandidates[randInt(runnerCandidates.length)] : -1;
-    const driverPool = shuffle(DRIVERS);
+    const audRiders = (window.AudienceMode && typeof window.AudienceMode.getPreset === 'function') ? window.AudienceMode.getPreset().riders : null;
+    const baseDrivers = audRiders ? [audRiders[0], audRiders[1 % audRiders.length], '🦌', '⛄', '🐧', '🐻'] : DRIVERS;
+    const driverPool = shuffle(baseDrivers);
 
     racers = selected.map((slotIdx, lane) => {
       const slot = state.slots[slotIdx];

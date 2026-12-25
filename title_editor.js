@@ -9,8 +9,27 @@
   'use strict';
 
   const STORAGE_KEY = 'xmas2026_custom_title_v1';
+  const DEFAULT_SAVE_KEY = 'xmas2026_default_title_v1';
   const DEFAULT_TITLE = '교회학교 즐거운 나눔 이벤트';
   const MAX_LEN = 24;
+
+  function getDefaultTitle() {
+    try {
+      const d = sanitizeTitle(localStorage.getItem(DEFAULT_SAVE_KEY));
+      return d || DEFAULT_TITLE;
+    } catch (e) { return DEFAULT_TITLE; }
+  }
+
+  function setDefaultTitle(rawTitle) {
+    const clean = sanitizeTitle(rawTitle);
+    if (!clean) return false;
+    try {
+      localStorage.setItem(DEFAULT_SAVE_KEY, clean);
+      localStorage.setItem(STORAGE_KEY, clean);
+    } catch (e) {}
+    applyTitle(clean);
+    return true;
+  }
 
   let modalEl = null;
   let inputEl = null;
@@ -31,9 +50,9 @@
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       const clean = sanitizeTitle(saved);
-      return clean || DEFAULT_TITLE;
+      return clean || getDefaultTitle();
     } catch (e) {
-      return DEFAULT_TITLE;
+      return getDefaultTitle();
     }
   }
 
@@ -216,13 +235,24 @@
     metaRow.appendChild(noticeEl);
     metaRow.appendChild(countEl);
 
-    const resetBtn = mk('button', 'title-reset-btn', '↺ 기본 타이틀로 복원');
+    const resetBtn = mk('button', 'title-reset-btn', '⭐ 기본 타이틀로 설정');
     resetBtn.type = 'button';
     resetBtn.addEventListener('click', () => {
-      playSfx(1.05, 0.25);
-      inputEl.value = DEFAULT_TITLE;
+      const clean = sanitizeTitle(inputEl.value);
+      if (!clean) {
+        if (noticeEl) noticeEl.textContent = '1글자 이상 입력해 주세요.';
+        playSfx(0.75, 0.3);
+        inputEl.focus();
+        return;
+      }
+      setDefaultTitle(clean);
+      playSfx(1.35, 0.35);
       syncPreview();
-      inputEl.focus();
+      if (noticeEl) {
+        noticeEl.style.color = '#86efac';
+        noticeEl.textContent = '✅ 기본 타이틀로 설정 및 적용 완료!';
+      }
+      setTimeout(() => { if (noticeEl) noticeEl.style.color = ''; }, 1800);
     });
 
     const btnRow = mk('div', 'title-btn-row');

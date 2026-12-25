@@ -164,7 +164,9 @@ const LadderSledFX = (() => {
 
   function clearSnow() {
     snowParticles = [];
-    currentRider = KID_RIDERS[Math.floor(Math.random() * KID_RIDERS.length)];
+    currentRider = (window.AudienceMode && typeof window.AudienceMode.pickRider === 'function')
+      ? window.AudienceMode.pickRider()
+      : KID_RIDERS[Math.floor(Math.random() * KID_RIDERS.length)];
   }
 
   function spawnSnow(x, y, dirX, dirY) {

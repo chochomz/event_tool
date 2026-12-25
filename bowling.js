@@ -398,7 +398,10 @@
     stopBowlingGame();
     if (!resizeCanvas()) return;
     frameCount = 2; curFrame = 0; framePlans = []; frameScores = []; targetSlotIdx = -1; activeTurn = false;
-    kidStyle = KID_STYLES[randInt(KID_STYLES.length)];
+    const baseKs = KID_STYLES[randInt(KID_STYLES.length)];
+    const hPal = (window.AudienceMode && typeof window.AudienceMode.getHairPalette === 'function') ? window.AudienceMode.getHairPalette() : null;
+    const aPal = (window.AudienceMode && typeof window.AudienceMode.getAccPalette === 'function') ? window.AudienceMode.getAccPalette() : null;
+    kidStyle = Object.assign({}, baseKs, hPal ? { hair: hPal[0], acc: aPal ? aPal[0] : baseKs.acc } : {});
     bowlerX = 0.5; bowlerDir = rand() < 0.5 ? -1 : 1; chargeRatio = 0; swingAnim = 0; shakeAmt = 0; banner.alpha = 0; sparks = []; ball = null;
     buildBumps(); buildTenPins();
     phase = 'aim_move'; updatePowerUI(0);
@@ -513,7 +516,9 @@
         if (setterProg >= 0.5 && pins.some(p => p.fallen)) { buildTenPins(); buildBumps(); }
         if (setterProg >= 1) {
           curFrame = 1; setterProg = 0; banner.alpha = 0; isBusy = false; phase = 'aim_move';
-          kidStyle = KID_STYLES[1];
+          const hPal2 = (window.AudienceMode && typeof window.AudienceMode.getHairPalette === 'function') ? window.AudienceMode.getHairPalette() : null;
+          const aPal2 = (window.AudienceMode && typeof window.AudienceMode.getAccPalette === 'function') ? window.AudienceMode.getAccPalette() : null;
+          kidStyle = Object.assign({}, KID_STYLES[1], hPal2 ? { hair: hPal2[1 % hPal2.length], acc: aPal2 ? aPal2[1 % aPal2.length] : KID_STYLES[1].acc } : {});
           setSwipeLocked(false, '👉 아이 터치로 조준 또는 바로 밀어 투구! 👉'); updatePowerUI(0);
           setBadge('🎳 [2/2회차] 마지막 투구! 아이 터치 또는 바로 슬라이드!', false);
           runIdleLoop(); return;
